@@ -1,0 +1,302 @@
+
+import 'package:flutter/material.dart';
+
+import '../models/models.dart';
+import '../services/api_service.dart';
+import '../state/cart.dart';
+import '../utils.dart';
+import '../widgets/cart_button.dart';
+import 'cart_screen.dart';
+import 'compose_screen.dart';
+
+class MenuScreen extends StatefulWidget {
+  final Cart cart;
+
+  const MenuScreen({
+    super.key,
+    required this.cart,
+  });
+
+  @override
+  State<MenuScreen> createState() => _MenuScreenState();
+}
+
+class _MenuScreenState extends State<MenuScreen> {
+  final ApiService _apiService = ApiService();
+
+  late Future<List<Pizza>> _pizzasFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _pizzasFuture = _apiService.getPizzas();
+  }
+
+  void _reloadPizzas() {
+    setState(() {
+      _pizzasFuture = _apiService.getPizzas();
+    });
+  }
+
+  String? _getImageUrl(String? imagePath) {
+    if (imagePath == null || imagePath.trim().isEmpty) {
+      return null;
+    }
+
+    // Si le backend retourne déjà une URL complète.
+    if (imagePath.startsWith('http://') ||
+        imagePath.startsWith('https://')) {
+      return imagePath;
+    }
+
+    // Les images sont stockées dans frontend/public.
+    final path = imagePath.startsWith('/')
+        ? imagePath
+        : '/$imagePath';
+
+    return Uri.parse('http://10.0.2.2:5173')
+        .resolve(path)
+        .toString();
+  }
+
+  void _openCompose(Pizza pizza) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ComposeScreen(
+          pizza: pizza,
+          cart: widget.cart,
+        ),
+      ),
+    );
+  }
+
+  void _openCart() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CartScreen(
+          cart: widget.cart,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        title: const Text(
+          "Pizza Pete's",
+          style: TextStyle(
+            color: AppColors.primary,
+            fontWeight: FontWeight.bold,
+            fontSize: 23,
+          ),
+        ),
+        actions: [
+          CartButton(
+            cart: widget.cart,
+            onPressed: _openCart,
+          ),
+          const SizedBox(width: 10),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          _reloadPizzas();
+          await _pizzasFuture;
+        },
+        child: FutureBuilder<List<Pizza>>(
+          future: _pizzasFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(
+                child: CircularProgressIndicator(
+                  color: AppColors.primary,
+                ),
+              );
+            }
+
+            if (snapshot.hasError) {
+              return ListView(
+                children: [
+                  const SizedBox(height: 120),
+                  const Icon(
+                    Icons.wifi_off,
+                    size: 55,
+                    color: AppColors.textLight,
+                  ),
+                  const SizedBox(height: 15),
+                  const Center(
+                    child: Text(
+                      'Impossible de charger les pizzas.',
+                      style: TextStyle(
+                        color: AppColors.dark,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Center(
+                    child: ElevatedButton(
+                      onPressed: _reloadPizzas,
+                      child: const Text('Réessayer'),
+                    ),
+                  ),
+                ],
+              );
+            }
+
+            final pizzas = snapshot.data ?? [];
+
+            if (pizzas.isEmpty) {
+              return const Center(
+                child: Text(
+                  'Aucune pizza disponible pour le moment.',
+                ),
+              );
+            }
+
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: AppDecorations.primaryGradient,
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Bienvenue chez Pizza Pete’s !',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        'Découvrez nos pizzas et composez votre préférée.',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 25),
+                const Text(
+                  'Notre menu',
+                  style: TextStyle(
+                    color: AppColors.dark,
+                    fontSize: 23,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 15),
+                ...pizzas.map((pizza) => _buildPizzaCard(pizza)),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPizzaCard(Pizza pizza) {
+    final imageUrl = _getImageUrl(pizza.imageUrl);
+
+    return Card(
+      color: AppColors.white,
+      margin: const EdgeInsets.only(bottom: 16),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: AppColors.beige),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (imageUrl != null)
+            Image.network(
+              imageUrl,
+              height: 180,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return _imagePlaceholder();
+              },
+            )
+          else
+            _imagePlaceholder(),
+          Padding(
+            padding: const EdgeInsets.all(15),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  pizza.name,
+                  style: const TextStyle(
+                    color: AppColors.dark,
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  pizza.description,
+                  style: const TextStyle(
+                    color: AppColors.text,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '${pizza.price.toStringAsFixed(2)} ${AppConstants.currency}',
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    ElevatedButton.icon(
+                      onPressed: () => _openCompose(pizza),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Personnaliser'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _imagePlaceholder() {
+    return Container(
+      height: 180,
+      width: double.infinity,
+      color: AppColors.cream,
+      child: const Icon(
+        Icons.local_pizza,
+        size: 65,
+        color: AppColors.primary,
+      ),
+    );
+  }
+}
