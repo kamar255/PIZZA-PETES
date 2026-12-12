@@ -1,0 +1,139 @@
+.admin-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 85px;
+  padding: 15px 35px;
+  border-bottom: 1px solid #eee9df;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+}
+
+.admin-navbar-left, .admin-navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.admin-navbar-title h2 {
+  color: #29231f;
+  font-family: var(--font-primary);
+  font-size: 18px;
+}
+
+.admin-navbar-title span {
+  color: #a49a91;
+  font-size: 10px;
+}
+
+.admin-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #eee9df;
+  border-radius: 10px;
+  background: #fff;
+  color: #29231f;
+  cursor: pointer;
+}
+
+.admin-notification-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #eee9df;
+  border-radius: 50%;
+  background: #fff;
+  color: #77716a;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-notification-button:hover {
+  border-color: #d94325;
+  background: #fff0e9;
+  color: #d94325;
+}
+
+.admin-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid #f1dfcf;
+  border-radius: 50%;
+  background: #fff0e9;
+  color: #d94325;
+}
+
+.admin-profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.admin-profile-info strong {
+  max-width: 180px;
+  overflow: hidden;
+  color: #29231f;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-profile-info span {
+  color: #a49a91;
+  font-size: 10px;
+}
+
+@media (max-width: 768px) {
+.admin-navbar {
+    min-height: 72px;
+    padding: 12px 18px;
+  }
+}
+
+@media (max-width: 768px) {
+.admin-menu-toggle {
+    display: flex;
+  }
+}
+
+@media (max-width: 768px) {
+.admin-navbar-title h2 {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 768px) {
+.admin-navbar-title span {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+.admin-profile-info {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+.admin-navbar {
+    padding: 10px 12px;
+  }
+}

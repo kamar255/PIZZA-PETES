@@ -177,7 +177,7 @@ function MesLivraisons() {
 
           <div>
             <p>Statut</p>
-            <h2 className="ready-status">READY</h2>
+            <h2 className="ready-status">Prête</h2>
           </div>
         </div>
       </div>

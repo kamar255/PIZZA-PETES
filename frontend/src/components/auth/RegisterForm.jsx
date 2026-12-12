@@ -5,6 +5,8 @@ import { UserPlus } from "lucide-react";
 import Input from "../common/Input";
 import Button from "../common/Button";
 
+
+import "./RegisterForm.css";
 function RegisterForm({
   formData,
   handleChange,

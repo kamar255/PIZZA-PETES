@@ -5,6 +5,8 @@ import { LogIn } from "lucide-react";
 import Input from "../common/Input";
 import Button from "../common/Button";
 
+
+import "./LoginForm.css";
 function LoginForm({
   formData,
   handleChange,

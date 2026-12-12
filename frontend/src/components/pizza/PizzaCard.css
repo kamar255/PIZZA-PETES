@@ -1,0 +1,113 @@
+.pizza-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--client-border);
+  border-radius: 16px;
+  background: white;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pizza-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 12px 30px rgba(33, 28, 25, 0.1);
+}
+
+.pizza-card:hover .pizza-image img {
+  transform: scale(1.06);
+}
+
+.pizza-tag {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: var(--client-primary);
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.quick-add {
+  position: absolute;
+  right: 15px;
+  bottom: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: white;
+  color: var(--client-primary);
+  box-shadow: 0 3px 12px rgba(33, 28, 25, 0.12);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.quick-add:hover {
+  background: var(--client-primary);
+  color: white;
+  transform: scale(1.08);
+}
+
+.pizza-info {
+  padding: 20px;
+}
+
+.pizza-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.pizza-name-row h3 {
+  color: var(--client-dark);
+  font-family: var(--font-secondary);
+  font-size: 20px;
+}
+
+.pizza-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #d6a34b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pizza-info > p {
+  min-height: 48px;
+  margin-bottom: 18px;
+  color: var(--client-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.pizza-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 15px;
+  border-top: 1px solid var(--client-border);
+}
+
+.pizza-bottom strong {
+  color: var(--client-primary);
+  font-size: 21px;
+}
+
+.pizza-bottom small {
+  color: var(--client-muted);
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+.pizza-card, .quick-add {
+    transition: none;
+  }
+}

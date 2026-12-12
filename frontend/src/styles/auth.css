@@ -1,7 +1,4 @@
-
-/* =====================================
-   PIZZA PETE'S - LUXURY AUTH DESIGN
-===================================== */
+/* Styles partagés entre plusieurs pages — le CSS propre à chaque page est dans son fichier .css */
 
 .auth-page {
   min-height: 100vh;
@@ -10,10 +7,6 @@
   background: var(--color-background);
   font-family: "Poppins", sans-serif;
 }
-
-/* =====================================
-   LEFT IMAGE SECTION
-===================================== */
 
 .auth-visual {
   position: relative;
@@ -65,10 +58,6 @@
   line-height: 1.8;
 }
 
-/* =====================================
-   RIGHT FORM SECTION
-===================================== */
-
 .auth-form-container {
   min-height: 100vh;
   display: flex;
@@ -77,8 +66,6 @@
   padding: 55px 9%;
   background: var(--color-background);
 }
-
-/* Suppression de la carte blanche */
 
 .auth-card {
   width: 100%;
@@ -89,10 +76,6 @@
   border-radius: 0;
   box-shadow: none;
 }
-
-/* =====================================
-   FORM HEADER
-===================================== */
 
 .auth-card-header {
   margin-bottom: 38px;
@@ -112,10 +95,6 @@
   font-size: 14px;
   line-height: 1.7;
 }
-
-/* =====================================
-   FORM FIELDS
-===================================== */
 
 .auth-card form {
   display: flex;
@@ -159,10 +138,6 @@
   color: #aaa094;
 }
 
-/* =====================================
-   SUBMIT BUTTON
-===================================== */
-
 .auth-card button[type="submit"] {
   width: 100%;
   min-height: 54px;
@@ -190,10 +165,6 @@
   cursor: not-allowed;
   transform: none;
 }
-
-/* =====================================
-   LINKS
-===================================== */
 
 .auth-switch {
   margin-top: 30px;
@@ -225,10 +196,6 @@
   color: var(--color-primary);
 }
 
-/* =====================================
-   ERROR AND SUCCESS
-===================================== */
-
 .auth-error {
   padding: 13px 15px;
   color: #a52e24;
@@ -245,70 +212,81 @@
   font-size: 13px;
 }
 
-/* =====================================
-   RESPONSIVE
-===================================== */
-
 @media (max-width: 900px) {
-  .auth-page {
+.auth-page {
     grid-template-columns: 0.85fr 1.15fr;
   }
+}
 
-  .auth-visual {
+@media (max-width: 900px) {
+.auth-visual {
     padding: 35px;
   }
+}
 
-  .auth-logo {
+@media (max-width: 900px) {
+.auth-logo {
     left: 35px;
   }
+}
 
-  .auth-form-container {
+@media (max-width: 900px) {
+.auth-form-container {
     padding: 40px 7%;
   }
 }
 
 @media (max-width: 650px) {
-  .auth-page {
+.auth-page {
     display: block;
   }
+}
 
-  .auth-visual {
+@media (max-width: 650px) {
+.auth-visual {
     min-height: 260px;
     padding: 35px 25px;
   }
+}
 
-  .auth-logo {
+@media (max-width: 650px) {
+.auth-logo {
     top: 25px;
     left: 25px;
     font-size: 24px;
   }
+}
 
-  .auth-visual-content h1 {
+@media (max-width: 650px) {
+.auth-visual-content h1 {
     font-size: 34px;
-  }
-
-  .auth-visual-content p {
-    font-size: 13px;
-  }
-
-  .auth-form-container {
-    min-height: auto;
-    padding: 45px 25px;
-  }
-
-  .auth-card {
-    max-width: 480px;
-  }
-
-  .auth-card-header h2 {
-    font-size: 32px;
   }
 }
 
-/* =====================================
-   COMPOSANTS LoginForm / RegisterForm
-   (noms de classes utilisés par les formulaires)
-===================================== */
+@media (max-width: 650px) {
+.auth-visual-content p {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 650px) {
+.auth-form-container {
+    min-height: auto;
+    padding: 45px 25px;
+  }
+}
+
+@media (max-width: 650px) {
+.auth-card {
+    max-width: 480px;
+  }
+}
+
+@media (max-width: 650px) {
+.auth-card-header h2 {
+    font-size: 32px;
+  }
+}
 
 .auth-heading {
   margin-bottom: 34px;
@@ -352,12 +330,6 @@
   line-height: 1.7;
 }
 
-.auth-register-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
-
 .auth-footer {
   margin-top: 30px;
   color: #81786f;
@@ -388,7 +360,6 @@
   color: var(--color-primary);
 }
 
-/* Le texte du mot de passe ne passe plus sous l'icône « œil » */
 .auth-card .input-wrapper input {
   padding-right: 48px;
 }
@@ -408,13 +379,6 @@
   font-size: 12px;
 }
 
-@media (max-width: 650px) {
-  .auth-register-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-
 .auth-success {
   margin: 0 0 14px;
   padding: 10px 12px;
@@ -422,15 +386,4 @@
   background: #e4eee3;
   color: #3f6a3a;
   font-size: 13px;
-}
-
-.auth-forgot {
-  margin: -4px 0 14px;
-  text-align: right;
-  font-size: 13px;
-}
-
-.auth-forgot a {
-  color: inherit;
-  text-decoration: underline;
 }

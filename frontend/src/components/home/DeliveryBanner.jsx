@@ -1,5 +1,8 @@
+
 import { Clock } from "lucide-react";
 
+
+import "./DeliveryBanner.css";
 function DeliveryBanner() {
   return (
     <section className="delivery-banner">

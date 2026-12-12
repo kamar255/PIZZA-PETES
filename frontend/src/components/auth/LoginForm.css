@@ -1,0 +1,10 @@
+.auth-forgot {
+  margin: -4px 0 14px;
+  text-align: right;
+  font-size: 13px;
+}
+
+.auth-forgot a {
+  color: inherit;
+  text-decoration: underline;
+}

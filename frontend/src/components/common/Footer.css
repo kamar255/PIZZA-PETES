@@ -1,0 +1,16 @@
+.footer-logo .navbar-logo {
+  width: 125px;
+}
+
+.back-top {
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.back-top:hover {
+  color: #f0b36a;
+}

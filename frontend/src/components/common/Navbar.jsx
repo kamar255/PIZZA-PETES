@@ -11,6 +11,8 @@ import {
 
 import { useAuth } from "../../hooks/useAuth";
 
+
+import "./Navbar.css";
 function Navbar({ cartCount = 0, onOpenCart }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();

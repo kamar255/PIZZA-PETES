@@ -4,6 +4,8 @@ import {
   Plus,
 } from "lucide-react";
 
+
+import "./PizzaCard.css";
 function PizzaCard({ pizza, onAddToCart }) {
   return (
     <article className="pizza-card">

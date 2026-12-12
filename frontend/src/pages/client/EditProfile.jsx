@@ -11,6 +11,8 @@ import Footer from "../../components/common/Footer";
 import Input from "../../components/common/Input";
 import Button from "../../components/common/Button";
 
+
+import "./EditProfile.css";
 function EditProfile() {
   const navigate = useNavigate();
   const { user, updateUser, logout } = useAuth();

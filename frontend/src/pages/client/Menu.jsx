@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -15,6 +16,8 @@ import orderService from "../../services/orderService";
 
 import { useAuth } from "../../hooks/useAuth";
 
+
+import "./Menu.css";
 const CART_STORAGE_KEY = "pizza-petes-cart";
 
 function Menu() {

@@ -1,6 +1,8 @@
 
 import PizzaCard from "./PizzaCard";
 
+
+import "./PizzaList.css";
 function PizzaList({ pizzas = [], onAddToCart }) {
   if (!Array.isArray(pizzas) || pizzas.length === 0) {
     return (

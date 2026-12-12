@@ -15,6 +15,8 @@ import Navbar from "../../components/common/Navbar";
 import Footer from "../../components/common/Footer";
 import Button from "../../components/common/Button";
 
+
+import "./Profile.css";
 function Profile() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();

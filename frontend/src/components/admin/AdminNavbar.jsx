@@ -3,6 +3,8 @@ import { Menu, Bell, UserCircle } from "lucide-react";
 
 import { useAuth } from "../../hooks/useAuth";
 
+
+import "./AdminNavbar.css";
 function AdminNavbar({
   title = "Tableau de bord",
   onMenuClick,

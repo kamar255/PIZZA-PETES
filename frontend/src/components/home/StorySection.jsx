@@ -1,6 +1,8 @@
 
 import { ArrowRight } from "lucide-react";
 
+
+import "./StorySection.css";
 function StorySection() {
   return (
     <section className="story-section" id="story">

@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 
 import PizzaList from "../pizza/PizzaList";
 
+
+import "./MenuSection.css";
 function MenuSection({
   loading,
   message,
