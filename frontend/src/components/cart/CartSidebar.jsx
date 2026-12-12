@@ -1,12 +1,13 @@
-
-import { useEffect, useState } from "react";
-
+import { useEffect } from "react";
 import {
   X,
   Plus,
   Minus,
   Trash2,
   ShoppingBag,
+  Truck,
+  Store,
+  MapPin,
 } from "lucide-react";
 
 import "./CartSidebar.css";
@@ -21,23 +22,14 @@ function CartSidebar({
   onCheckout,
   checkoutLoading = false,
   checkoutError = "",
+  orderType = "DELIVERY",
+  deliveryAddress = "",
+  onOrderTypeChange,
+  onDeliveryAddressChange,
 }) {
-  const [deliveryAddress, setDeliveryAddress] = useState("");
-  const [orderType, setOrderType] = useState("DELIVERY");
-
-  const total = cart.reduce(
-    (sum, item) =>
-      sum + Number(item.price || 0) * Number(item.quantity || 0),
-    0
-  );
-
-  const cartCount = cart.reduce(
-    (sum, item) => sum + Number(item.quantity || 0),
-    0
-  );
-
+  // Fermer le panier avec la touche Échap.
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) return undefined;
 
     const handleEscape = (event) => {
       if (event.key === "Escape" && !checkoutLoading) {
@@ -52,9 +44,28 @@ function CartSidebar({
     };
   }, [isOpen, onClose, checkoutLoading]);
 
-  const handleCheckout = (event) => {
-    event.preventDefault();
+  // Ne rien afficher tant que le panier n'est pas ouvert.
+  if (!isOpen) {
+    return null;
+  }
 
+  const total = cart.reduce(
+    (sum, item) =>
+      sum + Number(item.price || 0) * Number(item.quantity || 0),
+    0
+  );
+
+  const cartCount = cart.reduce(
+    (sum, item) => sum + Number(item.quantity || 0),
+    0
+  );
+
+  // Le client peut saisir son adresse directement dans le panier.
+  const canEditOrderInfo =
+    typeof onOrderTypeChange === "function" &&
+    typeof onDeliveryAddressChange === "function";
+
+  const handleCheckout = () => {
     if (
       cart.length === 0 ||
       checkoutLoading ||
@@ -63,35 +74,24 @@ function CartSidebar({
       return;
     }
 
-    if (orderType === "DELIVERY" && !deliveryAddress.trim()) {
-      return;
-    }
-
-    onCheckout({
-      deliveryAddress:
-        orderType === "DELIVERY" ? deliveryAddress.trim() : "",
-      orderType,
-    });
+    onCheckout();
   };
 
   return (
     <>
-      {isOpen && (
-        <div
-          className="cart-overlay"
-          onClick={() => {
-            if (!checkoutLoading) onClose?.();
-          }}
-          aria-hidden="true"
-        />
-      )}
+      <div
+        className="cart-overlay"
+        onClick={() => {
+          if (!checkoutLoading) onClose?.();
+        }}
+        aria-hidden="true"
+      />
 
       <aside
-        className={`cart-sidebar ${isOpen ? "open" : ""}`}
+        className="cart-sidebar open"
         role="dialog"
-        aria-modal={isOpen}
+        aria-modal="true"
         aria-label="Mon panier"
-        aria-hidden={!isOpen}
       >
         <div className="cart-header">
           <div>
@@ -149,7 +149,8 @@ function CartSidebar({
                     {(
                       Number(item.price || 0) *
                       Number(item.quantity || 0)
-                    ).toFixed(2)} DT
+                    ).toFixed(2)}{" "}
+                    DT
                   </p>
 
                   <div className="cart-quantity">
@@ -189,73 +190,110 @@ function CartSidebar({
           )}
         </div>
 
-        <form className="cart-footer" onSubmit={handleCheckout}>
+        <div className="cart-footer">
           <div className="cart-total">
             <span>Total</span>
             <strong>{total.toFixed(2)} DT</strong>
           </div>
 
-          {cart.length > 0 && (
-            <>
-              <div className="cart-order-type">
-                <label htmlFor="cart-order-type">
-                  Type de commande
-                </label>
-
-                <select
-                  id="cart-order-type"
-                  value={orderType}
-                  onChange={(event) => setOrderType(event.target.value)}
+          {cart.length > 0 && canEditOrderInfo && (
+            <div className="cart-order-info">
+              <div
+                className="cart-order-type"
+                role="group"
+                aria-label="Mode de commande"
+              >
+                <button
+                  type="button"
+                  className={orderType === "DELIVERY" ? "active" : ""}
+                  onClick={() => onOrderTypeChange("DELIVERY")}
                   disabled={checkoutLoading}
                 >
-                  <option value="DELIVERY">Livraison</option>
-                  <option value="PICKUP">À emporter</option>
-                </select>
+                  <Truck size={16} />
+                  Livraison
+                </button>
+
+                <button
+                  type="button"
+                  className={orderType === "PICKUP" ? "active" : ""}
+                  onClick={() => onOrderTypeChange("PICKUP")}
+                  disabled={checkoutLoading}
+                >
+                  <Store size={16} />
+                  À emporter
+                </button>
               </div>
 
               {orderType === "DELIVERY" && (
                 <div className="cart-address">
                   <label htmlFor="cart-delivery-address">
+                    <MapPin size={14} />
                     Adresse de livraison
                   </label>
 
-                  <textarea
+                  <input
                     id="cart-delivery-address"
+                    type="text"
                     value={deliveryAddress}
                     onChange={(event) =>
-                      setDeliveryAddress(event.target.value)
+                      onDeliveryAddressChange(event.target.value)
                     }
-                    placeholder="Saisissez votre adresse complète..."
-                    required
+                    placeholder="Rue, numéro, ville"
+                    autoComplete="street-address"
                     disabled={checkoutLoading}
-                    rows={3}
                   />
                 </div>
               )}
+            </div>
+          )}
 
-              {checkoutError && (
-                <p className="auth-error" role="alert">
-                  {checkoutError}
+          {cart.length > 0 && !canEditOrderInfo && (
+            <div className="cart-fulfillment-summary">
+              <div className="cart-fulfillment-summary-title">
+                {orderType === "DELIVERY" ? (
+                  <Truck size={17} />
+                ) : (
+                  <Store size={17} />
+                )}
+
+                <strong>
+                  {orderType === "DELIVERY"
+                    ? "Livraison à domicile"
+                    : "À emporter"}
+                </strong>
+              </div>
+
+              {orderType === "DELIVERY" && (
+                <p>
+                  <MapPin size={14} />
+                  {deliveryAddress.trim() ||
+                    "Adresse non renseignée"}
                 </p>
               )}
-            </>
+            </div>
+          )}
+
+          {checkoutError && (
+            <p className="auth-error" role="alert">
+              {checkoutError}
+            </p>
           )}
 
           <button
-            type="submit"
+            type="button"
             className="cart-checkout"
+            onClick={handleCheckout}
             disabled={
               cart.length === 0 ||
               checkoutLoading ||
-              typeof onCheckout !== "function" ||
-              (orderType === "DELIVERY" && !deliveryAddress.trim())
+              typeof onCheckout !== "function"
             }
           >
             {checkoutLoading
               ? "Commande en cours..."
-              : "Passer la commande"}
+              : "Confirmer ma commande"}
           </button>
-        </form>
+        </div>
       </aside>
     </>
   );

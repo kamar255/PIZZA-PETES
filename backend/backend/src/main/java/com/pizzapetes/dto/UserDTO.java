@@ -9,6 +9,7 @@ public class UserDTO {
     private String email;
     private String phone;
     private String role;
+    private boolean enabled = true;
 
     public UserDTO() {
     }
@@ -27,6 +28,27 @@ public class UserDTO {
         this.email = email;
         this.phone = phone;
         this.role = role;
+    }
+
+    public UserDTO(
+            Long id,
+            String firstName,
+            String lastName,
+            String email,
+            String phone,
+            String role,
+            boolean enabled) {
+
+        this(id, firstName, lastName, email, phone, role);
+        this.enabled = enabled;
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
     }
 
     public Long getId() {

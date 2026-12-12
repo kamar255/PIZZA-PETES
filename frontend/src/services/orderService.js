@@ -2,20 +2,19 @@
 import api from "./api";
 
 const orderService = {
-
-  // Récupérer toutes les commandes (administrateur)
+  // Récupérer toutes les commandes (ADMIN)
   getAllOrders: async () => {
     const response = await api.get("/orders");
     return response.data;
   },
 
-  // Récupérer les commandes du client connecté
-  getMyOrders: async () => {
-    const response = await api.get("/orders/my-orders");
+  // Récupérer les commandes prêtes (ADMIN et LIVREUR)
+  getReadyOrders: async () => {
+    const response = await api.get("/orders/status/READY");
     return response.data;
   },
 
-  // Récupérer une commande par son ID (administrateur)
+  // Récupérer une commande par son ID
   getOrderById: async (id) => {
     if (!id) {
       throw new Error("L'identifiant de la commande est obligatoire.");
@@ -25,7 +24,7 @@ const orderService = {
     return response.data;
   },
 
-  // Créer une commande pour le client connecté
+  // Créer une commande
   createOrder: async (orderData) => {
     if (!orderData) {
       throw new Error("Les informations de la commande sont obligatoires.");
@@ -35,7 +34,7 @@ const orderService = {
     return response.data;
   },
 
-  // Modifier le statut d'une commande (administrateur)
+  // Modifier le statut d'une commande
   updateOrderStatus: async (id, status) => {
     if (!id || !status) {
       throw new Error("L'identifiant et le statut sont obligatoires.");
@@ -44,15 +43,13 @@ const orderService = {
     const response = await api.patch(
       `/orders/${id}/status`,
       null,
-      {
-        params: { status },
-      }
+      { params: { status } }
     );
 
     return response.data;
   },
 
-  // Supprimer une commande (administrateur)
+  // Supprimer une commande
   deleteOrder: async (id) => {
     if (!id) {
       throw new Error("L'identifiant de la commande est obligatoire.");

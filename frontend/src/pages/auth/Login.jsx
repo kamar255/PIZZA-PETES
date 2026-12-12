@@ -42,11 +42,28 @@ function Login() {
         );
       }
 
-      if (user.role?.toUpperCase() === "ADMIN") {
-        navigate("/admin/dashboard");
+      // Récupérer le rôle
+      const role = user.role
+        ?.replace("ROLE_", "")
+        .toUpperCase();
+
+      // Redirection selon le rôle
+      if (role === "ADMIN") {
+        navigate("/admin/dashboard", { replace: true });
+
+      } else if (role === "LIVREUR") {
+        navigate("/livreur/livraisons", { replace: true });
+
+      } else if (role === "CLIENT") {
+        navigate(
+          location.state?.from?.pathname || "/",
+          { replace: true }
+        );
+
       } else {
-        navigate(location.state?.from?.pathname || "/");
+        throw new Error("Rôle utilisateur non reconnu.");
       }
+
     } catch (error) {
       console.error("Erreur de connexion :", error);
 
@@ -62,7 +79,8 @@ function Login() {
 
   return (
     <main className="auth-page">
-      {/* Panneau visuel avec photo Internet */}
+
+      {/* PANNEAU VISUEL */}
       <section className="auth-visual">
         <div className="auth-logo">
           Pizza Pete's
@@ -82,7 +100,7 @@ function Login() {
         </div>
       </section>
 
-      {/* Formulaire de connexion */}
+      {/* FORMULAIRE DE CONNEXION */}
       <section className="auth-form-container">
         <LoginForm
           formData={formData}
@@ -90,8 +108,10 @@ function Login() {
           handleSubmit={handleSubmit}
           error={error}
           loading={loading}
+          successMessage={location.state?.message}
         />
       </section>
+
     </main>
   );
 }

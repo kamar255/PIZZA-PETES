@@ -35,6 +35,28 @@ const userService = {
     return response.data;
   },
 
+  // Modifier un utilisateur (administrateur)
+  updateUser: async (id, userData) => {
+    if (!id) {
+      throw new Error("L'identifiant de l'utilisateur est obligatoire.");
+    }
+
+    const response = await api.put(`/users/${id}`, userData);
+    return response.data;
+  },
+
+  // Activer / désactiver un compte (administrateur)
+  updateUserStatus: async (id, enabled) => {
+    if (!id) {
+      throw new Error("L'identifiant de l'utilisateur est obligatoire.");
+    }
+
+    const response = await api.patch(`/users/${id}/status`, null, {
+      params: { enabled },
+    });
+    return response.data;
+  },
+
   // Supprimer un utilisateur (administrateur)
   deleteUser: async (id) => {
     if (!id) {

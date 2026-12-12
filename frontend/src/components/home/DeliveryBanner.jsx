@@ -1,10 +1,4 @@
-
-import {
-  ArrowRight,
-  Clock,
-} from "lucide-react";
-
-import { Link } from "react-router-dom";
+import { Clock } from "lucide-react";
 
 function DeliveryBanner() {
   return (
@@ -21,11 +15,6 @@ function DeliveryBanner() {
           <span>livré chez vous.</span>
         </h2>
       </div>
-
-      <Link to="/menu" className="primary-button">
-        Commander maintenant
-        <ArrowRight size={18} />
-      </Link>
 
       <Clock
         className="delivery-icon"

@@ -11,6 +11,7 @@ function LoginForm({
   handleSubmit,
   error,
   loading,
+  successMessage,
 }) {
   return (
     <div className="auth-card">
@@ -53,6 +54,16 @@ function LoginForm({
           required
           disabled={loading}
         />
+
+        {successMessage && !error && (
+          <p className="auth-success" role="status">
+            {successMessage}
+          </p>
+        )}
+
+        <p className="auth-forgot">
+          <Link to="/forgot-password">Mot de passe oublié ?</Link>
+        </p>
 
         {error && (
           <p className="auth-error" role="alert">

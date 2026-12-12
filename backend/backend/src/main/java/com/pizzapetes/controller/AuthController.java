@@ -32,6 +32,20 @@ public class AuthController {
                 .body(response);
     }
 
+    @PostMapping("/forgot-password")
+    public ResponseEntity<java.util.Map<String, Object>> forgotPassword(
+            @RequestBody com.pizzapetes.dto.ForgotPasswordRequest request) {
+
+        return ResponseEntity.ok(authService.forgotPassword(request));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<java.util.Map<String, Object>> resetPassword(
+            @RequestBody com.pizzapetes.dto.ResetPasswordRequest request) {
+
+        return ResponseEntity.ok(authService.resetPassword(request));
+    }
+
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(
             @RequestBody LoginRequest request) {

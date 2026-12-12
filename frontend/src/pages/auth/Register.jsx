@@ -38,8 +38,29 @@ function Register() {
       return;
     }
 
-    if (formData.password.length < 6) {
-      setError("Le mot de passe doit contenir au moins 6 caractères.");
+    if (
+      !formData.firstName.trim() ||
+      !formData.lastName.trim() ||
+      !formData.email.trim() ||
+      !formData.password
+    ) {
+      setError("Tous les champs obligatoires doivent être remplis.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(formData.email.trim())) {
+      setError("Le format de l'adresse e-mail est invalide.");
+      return;
+    }
+
+    if (
+      formData.password.length < 8 ||
+      !/[A-Za-z]/.test(formData.password) ||
+      !/\d/.test(formData.password)
+    ) {
+      setError(
+        "Le mot de passe doit contenir au moins 8 caractères, dont une lettre et un chiffre."
+      );
       return;
     }
 

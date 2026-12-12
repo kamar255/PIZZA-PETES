@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -11,6 +10,7 @@ import pizzaService from "../../services/pizzaService";
 import sizeService from "../../services/sizeService";
 import doughService from "../../services/doughService";
 import toppingService from "../../services/toppingService";
+import OrderReceipt from "../../components/cart/OrderReceipt";
 import orderService from "../../services/orderService";
 
 import { useAuth } from "../../hooks/useAuth";
@@ -51,10 +51,16 @@ function Menu() {
   const [selectedDoughId, setSelectedDoughId] = useState("");
   const [selectedToppingIds, setSelectedToppingIds] = useState([]);
 
+  // Informations de commande utilisées dans le panier
+  const [orderType, setOrderType] = useState("DELIVERY");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
   const [checkoutSuccess, setCheckoutSuccess] = useState("");
+  const [receiptOrder, setReceiptOrder] = useState(null);
 
+  // Sauvegarde du panier
   useEffect(() => {
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
@@ -63,6 +69,7 @@ function Menu() {
     }
   }, [cart]);
 
+  // Chargement des pizzas
   useEffect(() => {
     let isMounted = true;
 
@@ -98,6 +105,7 @@ function Menu() {
     };
   }, []);
 
+  // Chargement des tailles, pâtes et garnitures
   useEffect(() => {
     let isMounted = true;
 
@@ -147,6 +155,7 @@ function Menu() {
     };
   }, []);
 
+  // Calcul du prix de la pizza personnalisée
   const customizationPrice = useMemo(() => {
     if (!customizingPizza) return 0;
 
@@ -186,6 +195,7 @@ function Menu() {
     selectedToppingIds,
   ]);
 
+  // Ouvrir la personnalisation depuis une carte pizza
   const openCustomizer = (pizza) => {
     setCheckoutError("");
     setCheckoutSuccess("");
@@ -195,11 +205,7 @@ function Menu() {
       return;
     }
 
-    if (
-      optionsError ||
-      sizes.length === 0 ||
-      doughs.length === 0
-    ) {
+    if (optionsError || sizes.length === 0 || doughs.length === 0) {
       setCheckoutError("Les tailles et les pâtes ne sont pas disponibles.");
       return;
     }
@@ -227,6 +233,7 @@ function Menu() {
     );
   };
 
+  // Ajouter une pizza personnalisée au panier
   const addToCart = () => {
     if (!customizingPizza || !selectedSizeId || !selectedDoughId) {
       setCheckoutError("Choisis une taille et une pâte.");
@@ -268,8 +275,10 @@ function Menu() {
     setCart((currentCart) => [...currentCart, customItem]);
 
     closeCustomizer();
-    setCartOpen(true);
     setCheckoutError("");
+    setCheckoutSuccess("");
+
+    // Le panier reste fermé : le client l'ouvre avec le bouton Navbar.
   };
 
   const increaseQuantity = (id) => {
@@ -300,7 +309,8 @@ function Menu() {
     );
   };
 
-  const handleCheckout = async (orderInformation) => {
+  // Création de la commande avec les informations du panier
+  const handleCheckout = async () => {
     setCheckoutError("");
     setCheckoutSuccess("");
 
@@ -309,7 +319,7 @@ function Menu() {
 
       navigate("/login", {
         state: {
-          from: "/menu",
+          from: { pathname: "/menu" },
           message: "Connecte-toi pour finaliser ta commande.",
         },
       });
@@ -322,17 +332,8 @@ function Menu() {
       return;
     }
 
-    const orderType = orderInformation?.orderType;
-
-    if (!["DELIVERY", "PICKUP"].includes(orderType)) {
-      setCheckoutError("Choisis la livraison ou le retrait.");
-      return;
-    }
-
-    const deliveryAddress = orderInformation?.deliveryAddress || "";
-
     if (orderType === "DELIVERY" && !deliveryAddress.trim()) {
-      setCheckoutError("Saisis ton adresse de livraison.");
+      setCheckoutError("Saisis ton adresse de livraison dans le panier.");
       return;
     }
 
@@ -346,13 +347,14 @@ function Menu() {
 
     if (invalidItem) {
       setCheckoutError(
-        "Une pizza de ton panier doit être personnalisée à nouveau. Supprime-la et ajoute-la depuis le menu."
+        "Une pizza doit être personnalisée à nouveau. Supprime-la et ajoute-la depuis le menu."
       );
       return;
     }
 
     const orderData = {
-      deliveryAddress,
+      deliveryAddress:
+        orderType === "DELIVERY" ? deliveryAddress.trim() : "",
       orderType,
       items: cart.map((item) => ({
         pizzaId: Number(item.pizzaId),
@@ -368,10 +370,11 @@ function Menu() {
 
       const createdOrder = await orderService.createOrder(orderData);
 
-      console.log("Commande créée :", createdOrder);
-
+      setReceiptOrder(createdOrder);
       setCart([]);
       setCartOpen(false);
+      setDeliveryAddress("");
+      setOrderType("DELIVERY");
 
       setCheckoutSuccess(
         `Commande n°${createdOrder.id} enregistrée avec succès !`
@@ -379,12 +382,11 @@ function Menu() {
     } catch (err) {
       console.error("Erreur lors de la création de la commande :", err);
 
-      const message =
+      setCheckoutError(
         err.response?.data?.message ||
-        err.response?.data?.error ||
-        "Impossible de passer la commande. Vérifie ta connexion et réessaie.";
-
-      setCheckoutError(message);
+          err.response?.data?.error ||
+          "Impossible de passer la commande. Vérifie ta connexion et réessaie."
+      );
     } finally {
       setCheckoutLoading(false);
     }
@@ -409,7 +411,10 @@ function Menu() {
     <div className="app">
       <Navbar
         cartCount={cartCount}
-        onOpenCart={() => setCartOpen(true)}
+        onOpenCart={() => {
+          setCheckoutError("");
+          setCartOpen(true);
+        }}
       />
 
       <main className="menu-page">
@@ -432,18 +437,19 @@ function Menu() {
         </section>
 
         {checkoutSuccess && (
-          <p className="auth-success" role="status">
+          <p className="auth-success menu-feedback" role="status">
             {checkoutSuccess}
           </p>
         )}
 
         {checkoutError && !cartOpen && (
-          <p className="auth-error" role="alert">
+          <p className="auth-error menu-feedback" role="alert">
             {checkoutError}
           </p>
         )}
 
         <section className="menu-page-content">
+          {/* FILTRES PAR CATÉGORIE */}
           <div className="category-bar">
             <div className="categories">
               {categories.map((category) => (
@@ -467,6 +473,7 @@ function Menu() {
             </span>
           </div>
 
+          {/* LISTE DES PIZZAS */}
           {loading ? (
             <p>Chargement des pizzas...</p>
           ) : error ? (
@@ -484,7 +491,7 @@ function Menu() {
 
       <Footer />
 
-      {/* Personnalisation de la pizza */}
+      {/* FENÊTRE DE PERSONNALISATION */}
       {customizingPizza && (
         <div
           className="menu-customizer-overlay"
@@ -524,7 +531,6 @@ function Menu() {
               </div>
             ) : (
               <div className="menu-customizer-body">
-
                 <section className="menu-option-section">
                   <div className="menu-option-title">
                     <span>1</span>
@@ -684,6 +690,7 @@ function Menu() {
         </div>
       )}
 
+      {/* PANIER */}
       <CartSidebar
         cart={cart}
         isOpen={cartOpen}
@@ -697,6 +704,21 @@ function Menu() {
         onCheckout={handleCheckout}
         checkoutLoading={checkoutLoading}
         checkoutError={checkoutError}
+        orderType={orderType}
+        onOrderTypeChange={(value) => {
+          setOrderType(value);
+          setCheckoutError("");
+        }}
+        deliveryAddress={deliveryAddress}
+        onDeliveryAddressChange={(value) => {
+          setDeliveryAddress(value);
+          setCheckoutError("");
+        }}
+      />
+
+      <OrderReceipt
+        order={receiptOrder}
+        onClose={() => setReceiptOrder(null)}
       />
     </div>
   );

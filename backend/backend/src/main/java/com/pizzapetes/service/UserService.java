@@ -85,6 +85,24 @@ public class UserService {
         return convertToDTO(updatedUser);
     }
 
+    // Activation / désactivation d'un compte (administrateur)
+    @Transactional
+    public UserDTO updateUserStatus(Long id, boolean enabled) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Utilisateur introuvable : " + id));
+
+        if (!enabled && user.getRole() != null
+                && user.getRole().getName() == com.pizzapetes.enums.RoleName.ADMIN) {
+            throw new RuntimeException(
+                    "La désactivation d'un compte administrateur est interdite.");
+        }
+
+        user.setEnabled(enabled);
+
+        return convertToDTO(userRepository.save(user));
+    }
+
     @Transactional
     public void deleteUser(Long id) {
         User user = userRepository.findById(id)
@@ -124,7 +142,8 @@ public class UserService {
                 user.getLastName(),
                 user.getEmail(),
                 user.getPhone(),
-                roleName
+                roleName,
+                user.isEnabled()
         );
     }
 }

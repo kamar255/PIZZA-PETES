@@ -43,15 +43,6 @@ public class OrderController {
         return ResponseEntity.ok(orderService.getOrdersByUserId(userId));
     }
 
-    // Récupérer les commandes du client connecté
-    @GetMapping("/my-orders")
-    public ResponseEntity<List<OrderDTO>> getMyOrders(
-            Principal principal) {
-        return ResponseEntity.ok(
-                orderService.getMyOrders(principal.getName())
-        );
-    }
-
     // Récupérer les commandes selon leur statut
     @GetMapping("/status/{status}")
     public ResponseEntity<List<OrderDTO>> getOrdersByStatus(

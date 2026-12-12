@@ -254,18 +254,6 @@ public class OrderService {
                 .toList();
     }
 
-    // RECUPERER LES COMMANDES D'UN UTILISATEUR PAR EMAIL
-    public List<OrderDTO> getMyOrders(String email) {
-
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Utilisateur introuvable"
-                ));
-
-        return getOrdersByUserId(user.getId());
-    }
-
     // RECUPERER LES COMMANDES D'UN UTILISATEUR PAR ID
     public List<OrderDTO> getOrdersByUserId(Long userId) {
 

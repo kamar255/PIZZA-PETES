@@ -69,6 +69,17 @@ public class UserController {
         );
     }
 
+    // Activer / désactiver un utilisateur (administrateur)
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<UserDTO> updateUserStatus(
+            @PathVariable Long id,
+            @RequestParam boolean enabled) {
+
+        return ResponseEntity.ok(
+                userService.updateUserStatus(id, enabled)
+        );
+    }
+
     // Supprimer un utilisateur (administrateur)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(

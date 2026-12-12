@@ -1,5 +1,5 @@
-
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import Navbar from "../../components/common/Navbar";
 import Footer from "../../components/common/Footer";
@@ -9,42 +9,38 @@ import MenuSection from "../../components/home/MenuSection";
 import StorySection from "../../components/home/StorySection";
 import DeliveryBanner from "../../components/home/DeliveryBanner";
 
-import CartSidebar from "../../components/cart/CartSidebar";
-
 import pizzaService from "../../services/pizzaService";
 
 const CART_STORAGE_KEY = "pizza-petes-cart";
 
+// Lire le nombre d'articles du panier (géré dans la page Menu)
+function readCartCount() {
+  try {
+    const savedCart = localStorage.getItem(CART_STORAGE_KEY);
+    const parsedCart = savedCart ? JSON.parse(savedCart) : [];
+
+    return Array.isArray(parsedCart)
+      ? parsedCart.reduce(
+          (total, item) => total + Number(item.quantity || 0),
+          0
+        )
+      : 0;
+  } catch (error) {
+    console.error("Erreur de lecture du panier :", error);
+    return 0;
+  }
+}
+
 function Home() {
+  const navigate = useNavigate();
+
   const [pizzas, setPizzas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
 
   const [activeCategory, setActiveCategory] = useState("Toutes");
 
-  // Charger le panier sauvegardé
-  const [cart, setCart] = useState(() => {
-    try {
-      const savedCart = localStorage.getItem(CART_STORAGE_KEY);
-      const parsedCart = savedCart ? JSON.parse(savedCart) : [];
-
-      return Array.isArray(parsedCart) ? parsedCart : [];
-    } catch (error) {
-      console.error("Erreur de lecture du panier :", error);
-      return [];
-    }
-  });
-
-  const [cartOpen, setCartOpen] = useState(false);
-
-  // Sauvegarder automatiquement le panier
-  useEffect(() => {
-    try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-    } catch (error) {
-      console.error("Erreur de sauvegarde du panier :", error);
-    }
-  }, [cart]);
+  const [cartCount] = useState(readCartCount);
 
   // Charger les pizzas depuis le backend
   useEffect(() => {
@@ -84,72 +80,8 @@ function Home() {
     };
   }, []);
 
-  // Ajouter une pizza au panier
-  const addToCart = (pizza) => {
-    setCart((currentCart) => {
-      const existingPizza = currentCart.find(
-        (item) => item.id === pizza.id
-      );
-
-      if (existingPizza) {
-        return currentCart.map((item) =>
-          item.id === pizza.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-
-      return [
-        ...currentCart,
-        {
-          id: pizza.id,
-          name: pizza.name,
-          price: pizza.price,
-          imageUrl: pizza.imageUrl,
-          quantity: 1,
-        },
-      ];
-    });
-
-    setCartOpen(true);
-  };
-
-  // Augmenter la quantité
-  const increaseQuantity = (id) => {
-    setCart((currentCart) =>
-      currentCart.map((item) =>
-        item.id === id
-          ? { ...item, quantity: item.quantity + 1 }
-          : item
-      )
-    );
-  };
-
-  // Diminuer la quantité
-  const decreaseQuantity = (id) => {
-    setCart((currentCart) =>
-      currentCart
-        .map((item) =>
-          item.id === id
-            ? { ...item, quantity: item.quantity - 1 }
-            : item
-        )
-        .filter((item) => item.quantity > 0)
-    );
-  };
-
-  // Supprimer une pizza du panier
-  const removeFromCart = (id) => {
-    setCart((currentCart) =>
-      currentCart.filter((item) => item.id !== id)
-    );
-  };
-
-  // Nombre total de pizzas dans le panier
-  const cartCount = cart.reduce(
-    (total, item) => total + item.quantity,
-    0
-  );
+  // La commande (taille, pâte, garnitures, quantité) se fait dans le menu
+  const goToMenu = () => navigate("/menu");
 
   // Catégories disponibles
   const categories = [
@@ -169,10 +101,7 @@ function Home() {
 
   return (
     <div className="app">
-      <Navbar
-        cartCount={cartCount}
-        onOpenCart={() => setCartOpen(true)}
-      />
+      <Navbar cartCount={cartCount} onOpenCart={goToMenu} />
 
       <main>
         <Hero />
@@ -184,7 +113,7 @@ function Home() {
           setActiveCategory={setActiveCategory}
           categories={categories}
           filteredPizzas={filteredPizzas}
-          onAddToCart={addToCart}
+          onAddToCart={goToMenu}
         />
 
         <StorySection />
@@ -193,15 +122,6 @@ function Home() {
       </main>
 
       <Footer />
-
-      <CartSidebar
-        cart={cart}
-        isOpen={cartOpen}
-        onClose={() => setCartOpen(false)}
-        onIncrease={increaseQuantity}
-        onDecrease={decreaseQuantity}
-        onRemove={removeFromCart}
-      />
     </div>
   );
 }

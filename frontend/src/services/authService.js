@@ -32,6 +32,23 @@ const authService = {
     return data;
   },
 
+  // Demande de réinitialisation du mot de passe
+  forgotPassword: async (email) => {
+    const response = await api.post("/auth/forgot-password", { email });
+
+    return response.data;
+  },
+
+  // Définir un nouveau mot de passe avec le jeton reçu
+  resetPassword: async (token, newPassword) => {
+    const response = await api.post("/auth/reset-password", {
+      token,
+      newPassword,
+    });
+
+    return response.data;
+  },
+
   // Déconnexion
   logout: () => {
     localStorage.removeItem("token");

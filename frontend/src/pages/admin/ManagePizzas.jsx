@@ -326,17 +326,19 @@ function ManagePizzas() {
               align-items: center;
               justify-content: center;
               gap: 9px;
-              border: 0;
-              border-radius: 7px;
-              padding: 12px 18px;
-              background: #a83d2b;
+              border: 1px solid #ad8248;
+              border-radius: 5px;
+              padding: 11px 17px;
+              background: #ad8248;
               color: white;
               font-weight: 600;
               cursor: pointer;
+              transition: .2s;
             }
 
             .pizzas-primary-btn:hover {
-              background: #873021;
+              background: #956c37;
+              border-color: #956c37;
             }
 
             .pizzas-message {
@@ -635,13 +637,19 @@ function ManagePizzas() {
             }
 
             .pizza-save-btn {
-              border: 0;
-              border-radius: 6px;
+              border: 1px solid #ad8248;
+              border-radius: 5px;
               padding: 11px 18px;
-              background: #a83d2b;
+              background: #ad8248;
               color: white;
               font-weight: 600;
               cursor: pointer;
+              transition: .2s;
+            }
+
+            .pizza-save-btn:hover:not(:disabled) {
+              background: #956c37;
+              border-color: #956c37;
             }
 
             .pizza-save-btn:disabled {

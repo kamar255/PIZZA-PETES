@@ -7,7 +7,7 @@
   min-height: 100vh;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #f8f6f1;
+  background: var(--color-background);
   font-family: "Poppins", sans-serif;
 }
 
@@ -75,7 +75,7 @@
   align-items: center;
   justify-content: center;
   padding: 55px 9%;
-  background: #f8f6f1;
+  background: var(--color-background);
 }
 
 /* Suppression de la carte blanche */
@@ -151,8 +151,8 @@
 
 .auth-card input:focus {
   background: #fff;
-  border-color: #bd8b45;
-  box-shadow: 0 0 0 3px rgba(189, 139, 69, 0.10);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(217, 67, 37, 0.10);
 }
 
 .auth-card input::placeholder {
@@ -168,7 +168,7 @@
   min-height: 54px;
   margin-top: 8px;
   color: #fff;
-  background: #a93624;
+  background: var(--color-primary);
   border: none;
   border-radius: 7px;
   font-family: inherit;
@@ -180,9 +180,9 @@
 }
 
 .auth-card button[type="submit"]:hover {
-  background: #842b1d;
+  background: var(--color-primary-dark);
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(169, 54, 36, 0.17);
+  box-shadow: 0 8px 20px rgba(217, 67, 37, 0.22);
 }
 
 .auth-card button:disabled {
@@ -203,13 +203,13 @@
 }
 
 .auth-switch a {
-  color: #a93624;
+  color: var(--color-primary);
   font-weight: 600;
   text-decoration: none;
 }
 
 .auth-switch a:hover {
-  color: #842b1d;
+  color: var(--color-primary-dark);
   text-decoration: underline;
 }
 
@@ -222,7 +222,7 @@
 }
 
 .auth-back-home:hover {
-  color: #a93624;
+  color: var(--color-primary);
 }
 
 /* =====================================
@@ -233,7 +233,7 @@
   padding: 13px 15px;
   color: #a52e24;
   background: #f8e9e5;
-  border-left: 3px solid #a93624;
+  border-left: 3px solid var(--color-primary);
   font-size: 13px;
 }
 
@@ -303,4 +303,134 @@
   .auth-card-header h2 {
     font-size: 32px;
   }
+}
+
+/* =====================================
+   COMPOSANTS LoginForm / RegisterForm
+   (noms de classes utilisés par les formulaires)
+===================================== */
+
+.auth-heading {
+  margin-bottom: 34px;
+}
+
+.auth-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  margin-bottom: 20px;
+  border-radius: 18px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.auth-eyebrow {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.auth-heading h1 {
+  margin: 0 0 12px;
+  color: #29231e;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(30px, 4vw, 39px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.auth-heading p {
+  margin: 0;
+  color: #8c8277;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.auth-register-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.auth-footer {
+  margin-top: 30px;
+  color: #81786f;
+  text-align: center;
+  font-size: 13px;
+}
+
+.auth-footer a {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.auth-footer a:hover {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+}
+
+.auth-back {
+  display: block;
+  margin-top: 22px;
+  color: #81786f;
+  text-align: center;
+  font-size: 13px;
+  transition: color 0.2s ease;
+}
+
+.auth-back:hover {
+  color: var(--color-primary);
+}
+
+/* Le texte du mot de passe ne passe plus sous l'icône « œil » */
+.auth-card .input-wrapper input {
+  padding-right: 48px;
+}
+
+.auth-card .input-wrapper .password-toggle {
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.auth-card .input-error-message {
+  margin-top: 6px;
+  color: var(--color-danger);
+  font-size: 12px;
+}
+
+@media (max-width: 650px) {
+  .auth-register-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+.auth-success {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #e4eee3;
+  color: #3f6a3a;
+  font-size: 13px;
+}
+
+.auth-forgot {
+  margin: -4px 0 14px;
+  text-align: right;
+  font-size: 13px;
+}
+
+.auth-forgot a {
+  color: inherit;
+  text-decoration: underline;
 }

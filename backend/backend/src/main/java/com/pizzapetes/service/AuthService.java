@@ -12,11 +12,21 @@ import com.pizzapetes.repository.RoleRepository;
 import com.pizzapetes.repository.UserRepository;
 import com.pizzapetes.security.JwtService;
 
+import com.pizzapetes.dto.ForgotPasswordRequest;
+import com.pizzapetes.dto.ResetPasswordRequest;
+
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.UUID;
+import java.util.regex.Pattern;
 
 @Service
 public class AuthService {
@@ -41,8 +51,47 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
+    private static final Pattern EMAIL_PATTERN =
+            Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+
+    // Valider la sécurité du mot de passe (PP1.3)
+    private void validatePassword(String password) {
+        if (password == null || password.length() < 8
+                || !password.matches(".*[A-Za-z].*")
+                || !password.matches(".*\\d.*")) {
+            throw new RuntimeException(
+                    "Le mot de passe doit contenir au moins 8 caractères, "
+                            + "dont une lettre et un chiffre.");
+        }
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+
+    // Valider les champs obligatoires, l'email et le mot de passe (PP1.2, PP1.3)
+    private void validateRegisterRequest(RegisterRequest request) {
+        if (request == null
+                || isBlank(request.getFirstName())
+                || isBlank(request.getLastName())
+                || isBlank(request.getEmail())
+                || isBlank(request.getPassword())) {
+            throw new RuntimeException(
+                    "Le prénom, le nom, l'email et le mot de passe sont obligatoires.");
+        }
+
+        if (!EMAIL_PATTERN.matcher(request.getEmail().trim()).matches()) {
+            throw new RuntimeException("Le format de l'adresse email est invalide.");
+        }
+
+        validatePassword(request.getPassword());
+    }
+
     @Transactional
     public AuthResponse register(RegisterRequest request) {
+
+        validateRegisterRequest(request);
+        request.setEmail(request.getEmail().trim());
 
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Cet email existe déjà !");
@@ -83,12 +132,20 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest request) {
 
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.getEmail(),
-                        request.getPassword()
-                )
-        );
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            request.getEmail(),
+                            request.getPassword()
+                    )
+            );
+        } catch (DisabledException e) {
+            throw new RuntimeException(
+                    "Votre compte est désactivé. Contactez l'administrateur.");
+        } catch (BadCredentialsException e) {
+            throw new RuntimeException(
+                    "Adresse e-mail ou mot de passe incorrect.");
+        }
 
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() ->
@@ -105,6 +162,64 @@ public class AuthService {
         );
     }
 
+    // Demande de réinitialisation du mot de passe (PP2.3)
+    // Sans serveur SMTP, le lien est affiché dans la console du serveur.
+    @Transactional
+    public Map<String, Object> forgotPassword(ForgotPasswordRequest request) {
+
+        String message = "Si cette adresse existe, un lien de "
+                + "réinitialisation a été généré.";
+
+        if (request == null || isBlank(request.getEmail())) {
+            throw new RuntimeException("L'adresse email est obligatoire.");
+        }
+
+        var userOpt = userRepository.findByEmail(request.getEmail().trim());
+
+        if (userOpt.isEmpty()) {
+            return Map.of("message", message);
+        }
+
+        User user = userOpt.get();
+        String token = UUID.randomUUID().toString();
+
+        user.setResetToken(token);
+        user.setResetTokenExpiry(LocalDateTime.now().plusMinutes(30));
+        userRepository.save(user);
+
+        System.out.println("Lien de réinitialisation : "
+                + "http://localhost:5173/reset-password?token=" + token);
+
+        // Le jeton est renvoyé pour permettre la démonstration sans e-mail
+        return Map.of("message", message, "resetToken", token);
+    }
+
+    @Transactional
+    public Map<String, Object> resetPassword(ResetPasswordRequest request) {
+
+        if (request == null || isBlank(request.getToken())) {
+            throw new RuntimeException("Jeton de réinitialisation invalide.");
+        }
+
+        validatePassword(request.getNewPassword());
+
+        User user = userRepository.findByResetToken(request.getToken())
+                .orElseThrow(() ->
+                        new RuntimeException("Jeton de réinitialisation invalide."));
+
+        if (user.getResetTokenExpiry() == null
+                || user.getResetTokenExpiry().isBefore(LocalDateTime.now())) {
+            throw new RuntimeException("Le lien de réinitialisation a expiré.");
+        }
+
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        user.setResetToken(null);
+        user.setResetTokenExpiry(null);
+        userRepository.save(user);
+
+        return Map.of("message", "Mot de passe réinitialisé avec succès.");
+    }
+
     private UserDTO convertToDTO(User user) {
 
         String roleName = user.getRole() != null
@@ -117,7 +232,8 @@ public class AuthService {
                 user.getLastName(),
                 user.getEmail(),
                 user.getPhone(),
-                roleName
+                roleName,
+                user.isEnabled()
         );
     }
 }

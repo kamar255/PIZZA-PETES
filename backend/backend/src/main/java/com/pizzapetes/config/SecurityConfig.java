@@ -66,14 +66,14 @@ public class SecurityConfig {
                         // Authentification publique
                         .requestMatchers("/api/auth/**").permitAll()
 
-                        // Consultation des pizzas publique
+                        // Consultation publique des pizzas
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/pizzas",
                                 "/api/pizzas/**"
                         ).permitAll()
 
-                        // Gestion des pizzas : administrateur
+                        // Gestion des pizzas : ADMIN
                         .requestMatchers("/api/pizzas/**")
                         .hasRole("ADMIN")
 
@@ -83,7 +83,7 @@ public class SecurityConfig {
                                 "/api/sizes/available"
                         ).permitAll()
 
-                        // Gestion des tailles : administrateur
+                        // Gestion des tailles : ADMIN
                         .requestMatchers("/api/sizes/**")
                         .hasRole("ADMIN")
 
@@ -93,7 +93,7 @@ public class SecurityConfig {
                                 "/api/doughs/available"
                         ).permitAll()
 
-                        // Gestion des pâtes : administrateur
+                        // Gestion des pâtes : ADMIN
                         .requestMatchers("/api/doughs/**")
                         .hasRole("ADMIN")
 
@@ -103,7 +103,7 @@ public class SecurityConfig {
                                 "/api/toppings/available"
                         ).permitAll()
 
-                        // Gestion des garnitures : administrateur
+                        // Gestion des garnitures : ADMIN
                         .requestMatchers("/api/toppings/**")
                         .hasRole("ADMIN")
 
@@ -119,17 +119,18 @@ public class SecurityConfig {
                                 "/api/users/profile"
                         ).authenticated()
 
-                        // Gestion des autres utilisateurs : administrateur
+                        // Gestion des autres utilisateurs : ADMIN
                         .requestMatchers("/api/users/**")
                         .hasRole("ADMIN")
 
-                        // Consultation des commandes personnelles
+                        // LIVREUR et ADMIN :
+                        // consultation uniquement des commandes READY
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/api/orders/my-orders"
-                        ).authenticated()
+                                "/api/orders/status/READY"
+                        ).hasAnyRole("ADMIN", "LIVREUR")
 
-                        // Consultation générale des commandes : administrateur
+                        // Consultation générale des commandes : ADMIN
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/orders",
@@ -138,13 +139,13 @@ public class SecurityConfig {
                                 "/api/orders/*"
                         ).hasRole("ADMIN")
 
-                        // Modification du statut : administrateur
+                        // Modification du statut : ADMIN
                         .requestMatchers(
                                 HttpMethod.PATCH,
                                 "/api/orders/*/status"
                         ).hasRole("ADMIN")
 
-                        // Suppression des commandes : administrateur
+                        // Suppression des commandes : ADMIN
                         .requestMatchers(
                                 HttpMethod.DELETE,
                                 "/api/orders/**"
@@ -156,7 +157,7 @@ public class SecurityConfig {
                                 "/api/orders"
                         ).authenticated()
 
-                        // Toutes les autres routes nécessitent une connexion
+                        // Autres routes : authentification obligatoire
                         .anyRequest().authenticated()
                 )
 

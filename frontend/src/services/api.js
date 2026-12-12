@@ -32,6 +32,15 @@ api.interceptors.response.use(
       console.warn(
         "Session expirée ou utilisateur non authentifié."
       );
+
+      // Session expirée : nettoyer la session et revenir à la connexion
+      const isAuthRequest = error.config?.url?.startsWith("/auth/");
+
+      if (!isAuthRequest && localStorage.getItem("token")) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        window.location.href = "/login";
+      }
     }
 
     if (error.response?.status === 403) {

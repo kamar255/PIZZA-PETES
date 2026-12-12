@@ -5,7 +5,6 @@ import {
   User,
   Mail,
   Phone,
-  ShoppingBag,
   Pencil,
   LogOut,
 } from "lucide-react";
@@ -115,14 +114,6 @@ function Profile() {
             >
               <Pencil size={17} />
               Modifier mon profil
-            </Link>
-
-            <Link
-              to="/orders"
-              className="profile-orders-link"
-            >
-              <ShoppingBag size={18} />
-              Mes commandes
             </Link>
 
             <Button
