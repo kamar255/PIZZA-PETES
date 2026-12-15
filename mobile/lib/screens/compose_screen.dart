@@ -81,7 +81,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
 
     final toppingsPrice = _selectedToppings.fold<double>(
       0,
-          (total, topping) => total + topping.price,
+      (total, topping) => total + topping.price,
     );
 
     return widget.pizza.price + sizePrice + doughPrice + toppingsPrice;
@@ -125,40 +125,40 @@ class _ComposeScreenState extends State<ComposeScreen> {
       ),
       body: _isLoading
           ? const Center(
-        child: CircularProgressIndicator(
-          color: AppColors.primary,
-        ),
-      )
+              child: CircularProgressIndicator(
+                color: AppColors.primary,
+              ),
+            )
           : _error != null
-          ? Center(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.error_outline,
-                size: 50,
-                color: AppColors.error,
-              ),
-              const SizedBox(height: 12),
-              const Text('Impossible de charger les options.'),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: () {
-                  setState(() {
-                    _isLoading = true;
-                    _error = null;
-                  });
-                  _loadOptions();
-                },
-                child: const Text('Réessayer'),
-              ),
-            ],
-          ),
-        ),
-      )
-          : _buildContent(),
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.error_outline,
+                          size: 50,
+                          color: AppColors.error,
+                        ),
+                        const SizedBox(height: 12),
+                        const Text('Impossible de charger les options.'),
+                        const SizedBox(height: 12),
+                        ElevatedButton(
+                          onPressed: () {
+                            setState(() {
+                              _isLoading = true;
+                              _error = null;
+                            });
+                            _loadOptions();
+                          },
+                          child: const Text('Réessayer'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : _buildContent(),
       bottomNavigationBar: !_isLoading && _error == null
           ? _buildBottomBar()
           : null,
@@ -185,52 +185,71 @@ class _ComposeScreenState extends State<ComposeScreen> {
         const SizedBox(height: 25),
 
         _buildSectionTitle('1. Choisir la taille'),
-        ..._sizes.map(
+
+        RadioGroup<int>(
+          groupValue: _selectedSize?.id,
+          onChanged: (value) {
+            if (value == null) return;
+
+            setState(() {
+              _selectedSize = _sizes.firstWhere(
+                (size) => size.id == value,
+              );
+            });
+          },
+          child: Column(
+            children: _sizes.map(
               (size) => RadioListTile<int>(
-            value: size.id,
-            groupValue: _selectedSize?.id,
-            activeColor: AppColors.primary,
-            title: Text(size.name),
-            subtitle: Text(
-              size.extraPrice == 0
-                  ? 'Sans supplément'
-                  : '+ ${size.extraPrice.toStringAsFixed(2)} DT',
-            ),
-            onChanged: (value) {
-              setState(() {
-                _selectedSize = size;
-              });
-            },
+                value: size.id,
+                activeColor: AppColors.primary,
+                title: Text(size.name),
+                subtitle: Text(
+                  size.extraPrice == 0
+                      ? 'Sans supplément'
+                      : '+ ${size.extraPrice.toStringAsFixed(2)} DT',
+                ),
+              ),
+            ).toList(),
           ),
         ),
 
         const Divider(height: 30),
 
         _buildSectionTitle('2. Choisir la pâte'),
-        ..._doughs.map(
+
+        RadioGroup<int>(
+          groupValue: _selectedDough?.id,
+          onChanged: (value) {
+            if (value == null) return;
+
+            setState(() {
+              _selectedDough = _doughs.firstWhere(
+                (dough) => dough.id == value,
+              );
+            });
+          },
+          child: Column(
+            children: _doughs.map(
               (dough) => RadioListTile<int>(
-            value: dough.id,
-            groupValue: _selectedDough?.id,
-            activeColor: AppColors.primary,
-            title: Text(dough.name),
-            subtitle: Text(
-              dough.extraPrice == 0
-                  ? 'Sans supplément'
-                  : '+ ${dough.extraPrice.toStringAsFixed(2)} DT',
-            ),
-            onChanged: (value) {
-              setState(() {
-                _selectedDough = dough;
-              });
-            },
+                value: dough.id,
+                activeColor: AppColors.primary,
+                title: Text(dough.name),
+                subtitle: Text(
+                  dough.extraPrice == 0
+                      ? 'Sans supplément'
+                      : '+ ${dough.extraPrice.toStringAsFixed(2)} DT',
+                ),
+              ),
+            ).toList(),
           ),
         ),
 
         const Divider(height: 30),
 
         _buildSectionTitle('3. Ajouter des garnitures'),
+
         ..._toppings.map(
-              (topping) => CheckboxListTile(
+          (topping) => CheckboxListTile(
             value: _selectedToppings.any((t) => t.id == topping.id),
             activeColor: AppColors.primary,
             title: Text(topping.name),
@@ -243,7 +262,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
                   _selectedToppings.add(topping);
                 } else {
                   _selectedToppings.removeWhere(
-                        (t) => t.id == topping.id,
+                    (t) => t.id == topping.id,
                   );
                 }
               });

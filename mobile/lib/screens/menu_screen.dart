@@ -8,6 +8,8 @@ import '../utils.dart';
 import '../widgets/cart_button.dart';
 import 'cart_screen.dart';
 import 'compose_screen.dart';
+import 'favorites_screen.dart';
+import 'orders_screen.dart';
 
 class MenuScreen extends StatefulWidget {
   final Cart cart;
@@ -43,13 +45,11 @@ class _MenuScreenState extends State<MenuScreen> {
       return null;
     }
 
-    // Si le backend retourne déjà une URL complète.
     if (imagePath.startsWith('http://') ||
         imagePath.startsWith('https://')) {
       return imagePath;
     }
 
-    // Les images sont stockées dans frontend/public.
     final path = imagePath.startsWith('/')
         ? imagePath
         : '/$imagePath';
@@ -82,6 +82,26 @@ class _MenuScreenState extends State<MenuScreen> {
     );
   }
 
+  void _openFavorites() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const FavoritesScreen(
+          favoritePizzas: [],
+        ),
+      ),
+    );
+  }
+
+  void _openOrders() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const OrdersScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -98,6 +118,36 @@ class _MenuScreenState extends State<MenuScreen> {
           ),
         ),
         actions: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: IconButton(
+              onPressed: _openFavorites,
+              tooltip: 'Mes favoris',
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.cream,
+                foregroundColor: AppColors.primary,
+              ),
+              icon: const Icon(
+                Icons.favorite,
+                size: 26,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: IconButton(
+              onPressed: _openOrders,
+              tooltip: 'Mes commandes',
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.cream,
+                foregroundColor: AppColors.primary,
+              ),
+              icon: const Icon(
+                Icons.receipt_long,
+                size: 26,
+              ),
+            ),
+          ),
           CartButton(
             cart: widget.cart,
             onPressed: _openCart,

@@ -130,6 +130,18 @@ public class SecurityConfig {
                                 "/api/orders/status/READY"
                         ).hasAnyRole("ADMIN", "LIVREUR")
 
+                        // Récupérer sa propre pizza favorite : CLIENT
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/orders/favorite"
+                        ).hasRole("CLIENT")
+
+                        // Récupérer son historique : CLIENT
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/orders/my-orders"
+                        ).hasRole("CLIENT")
+
                         // Consultation générale des commandes : ADMIN
                         .requestMatchers(
                                 HttpMethod.GET,

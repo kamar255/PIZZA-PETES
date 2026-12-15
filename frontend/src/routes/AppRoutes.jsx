@@ -1,5 +1,6 @@
 
 import { Routes, Route } from "react-router-dom";
+import OrderHistory from "../pages/client/OrderHistory";
 
 // Pages client
 import Home from "../pages/client/Home";
@@ -41,9 +42,10 @@ function AppRoutes() {
 
       {/* ESPACE CLIENT */}
       <Route element={<ProtectedRoute allowedRoles={["CLIENT"]} />}>
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/profile/edit" element={<EditProfile />} />
-      </Route>
+      <Route path="/profile" element={<Profile />} />
+      <Route path="/profile/edit" element={<EditProfile />} />
+      <Route path="/order-history" element={<OrderHistory />} />
+    </Route>
 
       {/* ESPACE ADMINISTRATEUR */}
       <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>

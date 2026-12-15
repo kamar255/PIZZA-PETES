@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/api_config.dart';
 import '../models/models.dart';
@@ -24,8 +25,6 @@ class ApiService {
 
     final decoded = jsonDecode(response.body);
 
-    // Le backend peut retourner directement une liste
-    // ou une liste contenue dans un objet JSON.
     if (decoded is List) {
       return decoded;
     }
@@ -40,6 +39,83 @@ class ApiService {
     }
 
     throw Exception('Format de réponse invalide.');
+  }
+
+  // Connexion du client
+  Future<Map<String, dynamic>> login({
+    required String email,
+    required String password,
+  }) async {
+    final url = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.login}');
+
+    final response = await http.post(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        'email': email,
+        'password': password,
+      }),
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception(
+        'Erreur de connexion (${response.statusCode}) : ${response.body}',
+      );
+    }
+
+    final decoded = jsonDecode(response.body);
+
+    if (decoded is Map<String, dynamic>) {
+      if (decoded['token'] == null || decoded['user'] == null) {
+        throw Exception(
+          'Le serveur n\'a pas retourné le token ou les informations utilisateur.',
+        );
+      }
+
+      // Sauvegarder le token et les informations utilisateur
+      final prefs = await SharedPreferences.getInstance();
+
+      await prefs.setString('token', decoded['token']);
+      await prefs.setString('user', jsonEncode(decoded['user']));
+
+      return decoded;
+    }
+
+    throw Exception('Format de réponse de connexion invalide.');
+  }
+
+  // Récupérer le token sauvegardé
+  Future<String?> getToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('token');
+  }
+
+  // Récupérer l'utilisateur connecté
+  Future<Map<String, dynamic>?> getCurrentUser() async {
+    final prefs = await SharedPreferences.getInstance();
+    final user = prefs.getString('user');
+
+    if (user == null) {
+      return null;
+    }
+
+    return jsonDecode(user);
+  }
+
+  // Vérifier si l'utilisateur est connecté
+  Future<bool> isAuthenticated() async {
+    final token = await getToken();
+    return token != null && token.isNotEmpty;
+  }
+
+  // Déconnexion
+  Future<void> logout() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.remove('token');
+    await prefs.remove('user');
   }
 
   // Récupérer les pizzas disponibles
@@ -76,6 +152,94 @@ class ApiService {
     return data
         .map((item) => Topping.fromJson(item))
         .toList();
+  }
+
+  // Récupérer la pizza favorite du client connecté
+  Future<Map<String, dynamic>> getFavoritePizza() async {
+    final token = await getToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Veuillez vous connecter.');
+    }
+
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}${ApiConfig.favoritePizza}',
+    );
+
+    final response = await http.get(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception(
+        'Erreur lors de la récupération du favori '
+        '(${response.statusCode}) : ${response.body}',
+      );
+    }
+
+    final decoded = jsonDecode(response.body);
+
+    if (decoded is Map<String, dynamic>) {
+      return decoded;
+    }
+
+    throw Exception('Format de réponse du favori invalide.');
+  }
+
+  // Récupérer les commandes du client connecté
+  Future<List<Order>> getMyOrders() async {
+    final token = await getToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Veuillez vous connecter.');
+    }
+
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}${ApiConfig.myOrders}',
+    );
+
+    final response = await http.get(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception(
+        'Erreur lors de la récupération des commandes '
+        '(${response.statusCode}) : ${response.body}',
+      );
+    }
+
+    final decoded = jsonDecode(response.body);
+
+    if (decoded is List) {
+      return decoded
+          .map((item) => Order.fromJson(
+                Map<String, dynamic>.from(item),
+              ))
+          .toList();
+    }
+
+    if (decoded is Map<String, dynamic>) {
+      final data = decoded['content'] ?? decoded['data'];
+
+      if (data is List) {
+        return data
+            .map((item) => Order.fromJson(
+                  Map<String, dynamic>.from(item),
+                ))
+            .toList();
+      }
+    }
+
+    throw Exception('Format de réponse des commandes invalide.');
   }
 
   // Envoyer une commande au backend
