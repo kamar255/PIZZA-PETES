@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -38,19 +37,6 @@ function Register() {
 
     };
 
-<<<<<<< HEAD
-=======
-    if (
-      formData.password.length < 6 ||
-      !/[A-Za-z]/.test(formData.password) ||
-      !/\d/.test(formData.password)
-    ) {
-      setError(
-        "Le mot de passe doit contenir au moins 6 caractères, dont une lettre et un chiffre."
-      );
-      return;
-    }
->>>>>>> origin/nouhe-geusmi
 
     // Vérifier et envoyer le formulaire
     const handleSubmit = async (event) => {
