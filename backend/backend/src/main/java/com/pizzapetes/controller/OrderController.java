@@ -32,8 +32,24 @@ public class OrderController {
     // Récupérer une commande par son ID
     @GetMapping("/{id}")
     public ResponseEntity<OrderDTO> getOrderById(
-            @PathVariable Long id) {
-        return ResponseEntity.ok(orderService.getOrderById(id));
+            @PathVariable Long id,
+            org.springframework.security.core.Authentication authentication) {
+
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        return ResponseEntity.ok(
+                orderService.getOrderForUser(id, authentication.getName(), isAdmin)
+        );
+    }
+
+    // Récupérer les commandes du client connecté
+    @GetMapping("/my-orders")
+    public ResponseEntity<List<OrderDTO>> getMyOrders(
+            Principal principal) {
+        return ResponseEntity.ok(
+                orderService.getMyOrders(principal.getName())
+        );
     }
 
     // Récupérer les commandes d'un utilisateur

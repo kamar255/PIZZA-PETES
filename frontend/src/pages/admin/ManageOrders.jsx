@@ -304,9 +304,9 @@ function ManageOrders() {
 
         <main className="admin-content">
 
-          <div className="orders-page">
+          <div className="admin-orders-page">
 
-            <div className="orders-heading">
+            <div className="admin-orders-heading">
               <div>
                 <h1>Gestion des commandes</h1>
                 <p>

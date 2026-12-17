@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Navbar from "../../components/common/Navbar";
 import Footer from "../../components/common/Footer";
 import favoriteOrderService from "../../services/favoriteOrderService";
-import "../../styles/order-pages.css";
+import "../../styles/order-page.css";
 
 function FavoriteOrders() {
 

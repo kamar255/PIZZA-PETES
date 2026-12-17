@@ -9,7 +9,7 @@ import Footer from "../../components/common/Footer";
 import orderService from "../../services/orderService";
 import favoriteOrderService from "../../services/favoriteOrderService";
 
-import "../../styles/order-pages.css";
+import "../../styles/order-page.css";
 
 // Formater le prix
 const money = (value) => {

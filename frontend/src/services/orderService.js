@@ -14,6 +14,12 @@ const orderService = {
     return response.data;
   },
 
+  // Récupérer les commandes du client connecté
+  getMyOrders: async () => {
+    const response = await api.get("/orders/my-orders");
+    return response.data;
+  },
+
   // Récupérer une commande par son ID
   getOrderById: async (id) => {
     if (!id) {

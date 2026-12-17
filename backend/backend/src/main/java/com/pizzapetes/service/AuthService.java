@@ -107,6 +107,9 @@ public class AuthService {
         user.setLastName(request.getLastName());
         user.setEmail(request.getEmail());
         user.setPhone(request.getPhone());
+        user.setAddress(request.getAddress() == null ? "" : request.getAddress().trim());
+        user.setCity(request.getCity() == null ? "" : request.getCity().trim());
+        user.setState(request.getState() == null ? "" : request.getState().trim());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(clientRole);
 

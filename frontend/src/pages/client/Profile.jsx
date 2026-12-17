@@ -118,6 +118,18 @@ function Profile() {
               Modifier mon profil
             </Link>
 
+            <Link to="/profile/orders" className="primary-button">
+              Mes commandes
+            </Link>
+
+            <Link to="/profile/tracking" className="primary-button">
+              Suivi de commande
+            </Link>
+
+            <Link to="/profile/favorites" className="primary-button">
+              Commandes favorites
+            </Link>
+
             <Button
               type="button"
               variant="secondary"

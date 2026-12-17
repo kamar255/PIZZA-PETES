@@ -26,6 +26,10 @@ import ManageUsers from "../pages/admin/ManageUsers";
 import MesLivraisons from "../pages/livreur/MesLivraisons";
 
 // Protection des routes
+import OrderHistory from "../pages/client/OrderHistory";
+import OrderDetails from "../pages/client/OrderDetails";
+import OrderTracking from "../pages/client/OrderTracking";
+import FavoriteOrders from "../pages/client/FavoriteOrders";
 import ProtectedRoute from "../components/common/ProtectedRoute";
 
 function AppRoutes() {
@@ -43,6 +47,10 @@ function AppRoutes() {
       <Route element={<ProtectedRoute allowedRoles={["CLIENT"]} />}>
         <Route path="/profile" element={<Profile />} />
         <Route path="/profile/edit" element={<EditProfile />} />
+        <Route path="/profile/orders" element={<OrderHistory />} />
+        <Route path="/profile/orders/:id" element={<OrderDetails />} />
+        <Route path="/profile/tracking" element={<OrderTracking />} />
+        <Route path="/profile/favorites" element={<FavoriteOrders />} />
       </Route>
 
       {/* ESPACE ADMINISTRATEUR */}

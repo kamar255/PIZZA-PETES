@@ -254,6 +254,36 @@ public class OrderService {
                 .toList();
     }
 
+    // RECUPERER LES COMMANDES DU CLIENT CONNECTE (PAR EMAIL)
+    public List<OrderDTO> getMyOrders(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Utilisateur introuvable"
+                ));
+
+        return getOrdersByUserId(user.getId());
+    }
+
+    // RECUPERER UNE COMMANDE : ADMIN OU PROPRIETAIRE DE LA COMMANDE
+    public OrderDTO getOrderForUser(Long id, String email, boolean isAdmin) {
+
+        OrderDTO order = getOrderById(id);
+
+        if (!isAdmin
+                && (order.getUser() == null
+                || order.getUser().getEmail() == null
+                || !order.getUser().getEmail().equalsIgnoreCase(email))) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Accès refusé à cette commande"
+            );
+        }
+
+        return order;
+    }
+
     // RECUPERER LES COMMANDES D'UN UTILISATEUR PAR ID
     public List<OrderDTO> getOrdersByUserId(Long userId) {
 

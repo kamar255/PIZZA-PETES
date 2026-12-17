@@ -130,13 +130,20 @@ public class SecurityConfig {
                                 "/api/orders/status/READY"
                         ).hasAnyRole("ADMIN", "LIVREUR")
 
+                        // Commandes personnelles et détail d'une commande :
+                        // utilisateur connecté (propriétaire vérifié dans le contrôleur)
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/orders/my-orders",
+                                "/api/orders/*"
+                        ).authenticated()
+
                         // Consultation générale des commandes : ADMIN
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/orders",
                                 "/api/orders/status/**",
-                                "/api/orders/user/**",
-                                "/api/orders/*"
+                                "/api/orders/user/**"
                         ).hasRole("ADMIN")
 
                         // Modification du statut : ADMIN

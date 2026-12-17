@@ -1,8 +1,8 @@
-.orders-page {
+.admin-orders-page {
   color: #302923;
 }
 
-.orders-heading {
+.admin-orders-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -10,14 +10,14 @@
   margin-bottom: 30px;
 }
 
-.orders-heading h1 {
+.admin-orders-heading h1 {
   margin: 0 0 7px;
   font-family: var(--font-primary);
   font-size: 27px;
   color: #302923;
 }
 
-.orders-heading p {
+.admin-orders-heading p {
   margin: 0;
   color: #918579;
   font-size: 12px;
@@ -467,7 +467,7 @@
 }
 
 @media (max-width: 600px) {
-  .orders-heading {
+  .admin-orders-heading {
     align-items: flex-start;
     flex-direction: column;
   }

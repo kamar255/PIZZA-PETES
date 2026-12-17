@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import Navbar from "../../components/common/Navbar";
 import Footer from "../../components/common/Footer";
 import orderService from "../../services/orderService";
-import "../../styles/order-pages.css";
+import "../../styles/order-page.css";
 
 function OrderDetails() {
     const { id } = useParams();

@@ -27,14 +27,15 @@ public class User {
     @Column(nullable = false)
     private boolean enabled = true;
 
-    @Column(nullable = false)
-    private String address;
+    // Nouvelles colonnes : valeur par défaut pour les utilisateurs déjà existants
+    @Column(nullable = false, columnDefinition = "varchar(255) default ''")
+    private String address = "";
 
-    @Column(nullable = false)
-    private String city;
+    @Column(nullable = false, columnDefinition = "varchar(255) default ''")
+    private String city = "";
 
-    @Column(nullable = false)
-    private String state;
+    @Column(nullable = false, columnDefinition = "varchar(255) default ''")
+    private String state = "";
 
 
 

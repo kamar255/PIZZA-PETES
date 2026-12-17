@@ -8,7 +8,7 @@ import Footer from "../../components/common/Footer";
 
 import orderService from "../../services/orderService";
 
-import "../../styles/order-pages.css";
+import "../../styles/order-page.css";
 
 
 // Les différentes étapes du suivi d'une commande
