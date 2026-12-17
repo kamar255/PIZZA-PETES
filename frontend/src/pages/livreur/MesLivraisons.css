@@ -338,3 +338,108 @@
     padding: 17px;
   }
 }
+
+/* MESSAGE DE SUCCÈS */
+
+.deliveries-success {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  border-radius: 10px;
+  background: #e9f7ef;
+  color: #238653;
+  margin-bottom: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* TOTAL DE LA COMMANDE */
+
+.delivery-total {
+  margin: 18px 0;
+  padding-top: 14px;
+  border-top: 1px solid #f0e8df;
+  text-align: right;
+  color: #d94325;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* BOUTONS DE LIVRAISON */
+
+.delivery-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.delivery-start-button,
+.delivery-complete-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.delivery-start-button {
+  background: #d94325;
+}
+
+.delivery-start-button:hover {
+  background: #b8321b;
+  transform: translateY(-2px);
+}
+
+.delivery-complete-button {
+  background: #238653;
+}
+
+.delivery-complete-button:hover {
+  background: #176b40;
+  transform: translateY(-2px);
+}
+
+.delivery-start-button:disabled,
+.delivery-complete-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* AMÉLIORATION DES CARTES */
+
+.delivery-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.delivery-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 28px rgba(33, 28, 25, 0.09);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+  .delivery-actions {
+    flex-direction: column;
+  }
+
+  .deliveries-refresh {
+    width: 100%;
+  }
+
+  .delivery-total {
+    font-size: 17px;
+  }
+}
+

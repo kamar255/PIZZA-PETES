@@ -15,6 +15,7 @@ import Navbar from "../../components/common/Navbar";
 import Footer from "../../components/common/Footer";
 import Button from "../../components/common/Button";
 
+import ClientNotificationBell from "../../components/notification/ClientNotificationBell";
 
 import "./Profile.css";
 function Profile() {
@@ -50,7 +51,7 @@ function Profile() {
   return (
     <div className="app">
       <Navbar cartCount={0} onOpenCart={() => {}} />
-
+      <ClientNotificationBell />
       <main className="profile-page">
 
         <section className="profile-heading">

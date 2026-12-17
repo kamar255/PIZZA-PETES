@@ -78,6 +78,35 @@ public class OrderController {
         );
     }
 
+
+    // Récupérer les commandes prêtes pour livraison
+    @GetMapping("/delivery/ready")
+    public ResponseEntity<List<OrderDTO>> getReadyDeliveryOrders() {
+        return ResponseEntity.ok(
+                orderService.getReadyDeliveryOrders()
+        );
+    }
+
+
+    // Commencer la livraison
+    @PatchMapping("/{id}/start-delivery")
+    public ResponseEntity<OrderDTO> startDelivery(
+            @PathVariable Long id) {
+        return ResponseEntity.ok(
+                orderService.startDelivery(id)
+        );
+    }
+
+
+    // Marquer la commande comme livrée
+    @PatchMapping("/{id}/complete-delivery")
+    public ResponseEntity<OrderDTO> completeDelivery(
+            @PathVariable Long id) {
+        return ResponseEntity.ok(
+                orderService.completeDelivery(id)
+        );
+    }
+
     // Supprimer une commande
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteOrder(

@@ -48,7 +48,23 @@ const orderService = {
 
     return response.data;
   },
+// Récupérer les commandes prêtes pour livraison
+ getReadyDeliveryOrders: async () => {
+    const response = await api.get("/orders/delivery/ready");
+   return response.data;
+},
 
+// Commencer une livraison
+startDelivery: async (id) => {
+  const response = await api.patch(`/orders/${id}/start-delivery`);
+  return response.data;
+},
+
+// Terminer une livraison
+completeDelivery: async (id) => {
+  const response = await api.patch(`/orders/${id}/complete-delivery`);
+  return response.data;
+},
   // Supprimer une commande
   deleteOrder: async (id) => {
     if (!id) {

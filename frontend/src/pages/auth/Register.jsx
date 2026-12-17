@@ -54,12 +54,12 @@ function Register() {
     }
 
     if (
-      formData.password.length < 8 ||
+      formData.password.length < 6 ||
       !/[A-Za-z]/.test(formData.password) ||
       !/\d/.test(formData.password)
     ) {
       setError(
-        "Le mot de passe doit contenir au moins 8 caractères, dont une lettre et un chiffre."
+        "Le mot de passe doit contenir au moins 6 caractères, dont une lettre et un chiffre."
       );
       return;
     }

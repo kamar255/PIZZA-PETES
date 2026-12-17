@@ -137,3 +137,39 @@
     padding: 10px 12px;
   }
 }
+
+/* Notification Bell - Admin */
+.admin-navbar .notification-container {
+  z-index: 110;
+}
+
+.admin-navbar .notification-bell {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #eee9df;
+  border-radius: 50%;
+  background: #fff;
+  color: #77716a;
+}
+
+.admin-navbar .notification-bell:hover {
+  border-color: #d94325;
+  background: #fff0e9;
+  color: #d94325;
+}
+
+.admin-navbar .notification-count {
+  border-color: #fff;
+  background: #d94325;
+}
+
+.admin-navbar .notification-dropdown {
+  background: #fff;
+  border-color: #eee9df;
+  z-index: 1200;
+}
+
+.admin-navbar .notification-item.is-unread {
+  background: #fff0e9;
+  border-left-color: #d94325;
+}

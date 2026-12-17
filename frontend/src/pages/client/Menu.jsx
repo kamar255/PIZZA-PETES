@@ -13,7 +13,8 @@ import doughService from "../../services/doughService";
 import toppingService from "../../services/toppingService";
 import OrderReceipt from "../../components/cart/OrderReceipt";
 import orderService from "../../services/orderService";
-
+ 
+import ClientNotificationBell from "../../components/notification/ClientNotificationBell";
 import { useAuth } from "../../hooks/useAuth";
 
 
@@ -419,7 +420,7 @@ function Menu() {
           setCartOpen(true);
         }}
       />
-
+       <ClientNotificationBell />
       <main className="menu-page">
         <section className="menu-page-heading">
           <span className="section-label">

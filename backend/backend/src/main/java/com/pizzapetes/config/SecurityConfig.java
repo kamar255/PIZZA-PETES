@@ -123,27 +123,44 @@ public class SecurityConfig {
                         .requestMatchers("/api/users/**")
                         .hasRole("ADMIN")
 
-                        // LIVREUR et ADMIN :
-                        // consultation uniquement des commandes READY
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/orders/status/READY"
-                        ).hasAnyRole("ADMIN", "LIVREUR")
+                                // Commandes prêtes pour livraison
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/orders/delivery/ready"
+                                ).hasAnyRole("ADMIN", "LIVREUR")
 
-                        // Consultation générale des commandes : ADMIN
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/orders",
-                                "/api/orders/status/**",
-                                "/api/orders/user/**",
-                                "/api/orders/*"
-                        ).hasRole("ADMIN")
+                              // Commencer une livraison
+                                .requestMatchers(
+                                        HttpMethod.PATCH,
+                                        "/api/orders/*/start-delivery"
+                                ).hasAnyRole("ADMIN", "LIVREUR")
 
-                        // Modification du statut : ADMIN
-                        .requestMatchers(
-                                HttpMethod.PATCH,
-                                "/api/orders/*/status"
-                        ).hasRole("ADMIN")
+                                // Terminer une livraison
+                                .requestMatchers(
+                                        HttpMethod.PATCH,
+                                        "/api/orders/*/complete-delivery"
+                                ).hasAnyRole("ADMIN", "LIVREUR")
+
+                              // Consultation des commandes READY
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/orders/status/READY"
+                                ).hasAnyRole("ADMIN", "LIVREUR")
+
+                               // Consultation générale des commandes : ADMIN
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/orders",
+                                        "/api/orders/status/*",
+                                        "/api/orders/user/*",
+                                        "/api/orders/*"
+                                ).hasRole("ADMIN")
+
+                              // Modification générale du statut : ADMIN
+                                .requestMatchers(
+                                        HttpMethod.PATCH,
+                                        "/api/orders/*/status"
+                                ).hasRole("ADMIN")
 
                         // Suppression des commandes : ADMIN
                         .requestMatchers(
@@ -156,6 +173,10 @@ public class SecurityConfig {
                                 HttpMethod.POST,
                                 "/api/orders"
                         ).authenticated()
+
+                        // Notifications : utilisateurs authentifiés
+                        .requestMatchers("/api/notifications/**")
+                        .hasAnyRole("CLIENT", "ADMIN")
 
                         // Autres routes : authentification obligatoire
                         .anyRequest().authenticated()

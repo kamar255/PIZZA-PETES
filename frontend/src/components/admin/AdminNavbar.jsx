@@ -1,10 +1,12 @@
 
-import { Menu, Bell, UserCircle } from "lucide-react";
+import { Menu, UserCircle } from "lucide-react";
 
 import { useAuth } from "../../hooks/useAuth";
 
+import NotificationBell from "../notification/NotificationBell";
 
 import "./AdminNavbar.css";
+
 function AdminNavbar({
   title = "Tableau de bord",
   onMenuClick,
@@ -54,14 +56,7 @@ function AdminNavbar({
 
       <div className="admin-navbar-right">
 
-        <button
-          type="button"
-          className="admin-notification-button"
-          aria-label="Notifications"
-          title="Notifications"
-        >
-          <Bell size={20} />
-        </button>
+        <NotificationBell />
 
         <div className="admin-profile">
 
@@ -84,5 +79,6 @@ function AdminNavbar({
     </header>
   );
 }
+
 
 export default AdminNavbar;
