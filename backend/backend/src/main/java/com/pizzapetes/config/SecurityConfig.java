@@ -49,16 +49,11 @@ public class SecurityConfig {
             HttpSecurity http) throws Exception {
 
         http
-                .cors(cors -> cors.configurationSource(
-                        corsConfigurationSource
-                ))
-
+                .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .csrf(csrf -> csrf.disable())
 
                 .sessionManagement(session ->
-                        session.sessionCreationPolicy(
-                                SessionCreationPolicy.STATELESS
-                        )
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
                 .authorizeHttpRequests(auth -> auth
@@ -74,71 +69,68 @@ public class SecurityConfig {
                         ).permitAll()
 
                         // Gestion des pizzas : ADMIN
-                        .requestMatchers("/api/pizzas/**")
-                        .hasRole("ADMIN")
+                        .requestMatchers("/api/pizzas/**").hasRole("ADMIN")
 
-                        // Consultation publique des tailles
+                        // Tailles
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/sizes/available"
                         ).permitAll()
+                        .requestMatchers("/api/sizes/**").hasRole("ADMIN")
 
-                        // Gestion des tailles : ADMIN
-                        .requestMatchers("/api/sizes/**")
-                        .hasRole("ADMIN")
-
-                        // Consultation publique des pâtes
+                        // Pâtes
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/doughs/available"
                         ).permitAll()
+                        .requestMatchers("/api/doughs/**").hasRole("ADMIN")
 
-                        // Gestion des pâtes : ADMIN
-                        .requestMatchers("/api/doughs/**")
-                        .hasRole("ADMIN")
-
-                        // Consultation publique des garnitures
+                        // Garnitures
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/toppings/available"
                         ).permitAll()
+                        .requestMatchers("/api/toppings/**").hasRole("ADMIN")
 
-                        // Gestion des garnitures : ADMIN
-                        .requestMatchers("/api/toppings/**")
-                        .hasRole("ADMIN")
-
-                        // Consultation du profil personnel
+                        // Profil personnel
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/users/profile"
                         ).authenticated()
 
-                        // Modification du profil personnel
                         .requestMatchers(
                                 HttpMethod.PUT,
                                 "/api/users/profile"
                         ).authenticated()
 
-                        // Gestion des autres utilisateurs : ADMIN
-                        .requestMatchers("/api/users/**")
-                        .hasRole("ADMIN")
+                        // Autres utilisateurs : ADMIN
+                        .requestMatchers("/api/users/**").hasRole("ADMIN")
 
-                        // LIVREUR et ADMIN :
-                        // consultation uniquement des commandes READY
+                        // Commandes READY : ADMIN et LIVREUR
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/orders/status/READY"
                         ).hasAnyRole("ADMIN", "LIVREUR")
 
-                        // Commandes personnelles et détail d'une commande :
-                        // utilisateur connecté (propriétaire vérifié dans le contrôleur)
+                        // Pizza favorite : CLIENT
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/api/orders/my-orders",
+                                "/api/orders/favorite"
+                        ).hasRole("CLIENT")
+
+                        // Historique personnel : CLIENT
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/orders/my-orders"
+                        ).hasRole("CLIENT")
+
+                        // Détail des commandes : utilisateur connecté
+                        .requestMatchers(
+                                HttpMethod.GET,
                                 "/api/orders/*"
                         ).authenticated()
 
-                        // Consultation générale des commandes : ADMIN
+                        // Consultation générale : ADMIN
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/orders",
@@ -152,19 +144,19 @@ public class SecurityConfig {
                                 "/api/orders/*/status"
                         ).hasRole("ADMIN")
 
-                        // Suppression des commandes : ADMIN
+                        // Suppression : ADMIN
                         .requestMatchers(
                                 HttpMethod.DELETE,
                                 "/api/orders/**"
                         ).hasRole("ADMIN")
 
-                        // Création d'une commande : utilisateur connecté
+                        // Création d'une commande
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/orders"
                         ).authenticated()
 
-                        // Autres routes : authentification obligatoire
+                        // Autres routes
                         .anyRequest().authenticated()
                 )
 

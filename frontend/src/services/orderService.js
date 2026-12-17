@@ -55,6 +55,18 @@ const orderService = {
     return response.data;
   },
 
+  // Récupérer la pizza favorite du client
+  getFavoritePizza: async () => {
+    const response = await api.get("/orders/favorite");
+    return response.data;
+  },
+
+  // Récupérer l'historique du client connecté
+  getMyOrders: async () => {
+    const response = await api.get("/orders/my-orders");
+    return response.data;
+  },
+
   // Supprimer une commande
   deleteOrder: async (id) => {
     if (!id) {

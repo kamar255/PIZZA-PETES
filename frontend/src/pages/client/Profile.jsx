@@ -1,5 +1,6 @@
 
 import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
 
 import {
   User,
@@ -7,6 +8,8 @@ import {
   Phone,
   Pencil,
   LogOut,
+  Heart,
+  ClipboardList,
 } from "lucide-react";
 
 import { useAuth } from "../../hooks/useAuth";
@@ -15,15 +18,46 @@ import Navbar from "../../components/common/Navbar";
 import Footer from "../../components/common/Footer";
 import Button from "../../components/common/Button";
 
+import orderService from "../../services/orderService";
 
 import "./Profile.css";
+
 function Profile() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
 
+  const [favoritePizza, setFavoritePizza] = useState(null);
+  const [favoriteLoading, setFavoriteLoading] = useState(false);
+  const [favoriteError, setFavoriteError] = useState("");
+
   const handleLogout = () => {
     logout();
     navigate("/login", { replace: true });
+  };
+
+  // Récupérer la pizza favorite du client
+  const handleFavoritePizza = async () => {
+    try {
+      setFavoriteLoading(true);
+      setFavoriteError("");
+      setFavoritePizza(null);
+
+      const data = await orderService.getFavoritePizza();
+
+      setFavoritePizza(data);
+    } catch (error) {
+      console.log("ERREUR FAVORITE :", error);
+      console.log("STATUS :", error.response?.status);
+      console.log("DATA :", error.response?.data);
+
+      setFavoriteError(
+        error.response?.data?.message ||
+        error.message ||
+        "Impossible de récupérer votre pizza favorite."
+      );
+    } finally {
+      setFavoriteLoading(false);
+    }
   };
 
   if (!user) {
@@ -118,17 +152,40 @@ function Profile() {
               Modifier mon profil
             </Link>
 
-            <Link to="/profile/orders" className="primary-button">
-              Mes commandes
+            <Link
+              to="/profile/orders"
+              className="primary-button"
+            >
+              <ClipboardList size={17} />
+              Historique des commandes
             </Link>
 
-            <Link to="/profile/tracking" className="primary-button">
+            <Link
+              to="/profile/tracking"
+              className="primary-button"
+            >
               Suivi de commande
             </Link>
 
-            <Link to="/profile/favorites" className="primary-button">
+            <Link
+              to="/profile/favorites"
+              className="primary-button"
+            >
+              <Heart size={17} />
               Commandes favorites
             </Link>
+
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleFavoritePizza}
+              disabled={favoriteLoading}
+            >
+              <Heart size={17} />
+              {favoriteLoading
+                ? "Chargement..."
+                : "Re-order my fave"}
+            </Button>
 
             <Button
               type="button"
@@ -140,6 +197,46 @@ function Profile() {
             </Button>
 
           </div>
+
+          {favoriteError && (
+            <p className="error-message">
+              {favoriteError}
+            </p>
+          )}
+
+          {favoritePizza && (
+            <div className="favorite-pizza">
+
+              <h3>Votre pizza favorite ❤️</h3>
+
+              {favoritePizza.imageUrl && (
+                <img
+                  src={favoritePizza.imageUrl}
+                  alt={favoritePizza.pizzaName}
+                  width="150"
+                />
+              )}
+
+              <h4>{favoritePizza.pizzaName}</h4>
+
+              <p>
+                Taille : {favoritePizza.sizeName}
+              </p>
+
+              <p>
+                Pâte : {favoritePizza.doughName}
+              </p>
+
+              <p>
+                Quantité : {favoritePizza.quantity}
+              </p>
+
+              <p>
+                Prix : {favoritePizza.unitPrice} DT
+              </p>
+
+            </div>
+          )}
 
         </section>
 

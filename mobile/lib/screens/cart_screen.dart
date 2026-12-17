@@ -19,7 +19,7 @@ class CartScreen extends StatefulWidget {
 class _CartScreenState extends State<CartScreen> {
   String _orderType = 'DELIVERY';
   final TextEditingController _addressController =
-  TextEditingController();
+      TextEditingController();
 
   @override
   void dispose() {
@@ -77,7 +77,7 @@ class _CartScreenState extends State<CartScreen> {
 
               ...List.generate(
                 widget.cart.items.length,
-                    (index) => _buildCartItem(index),
+                (index) => _buildCartItem(index),
               ),
 
               const SizedBox(height: 20),
@@ -203,27 +203,29 @@ class _CartScreenState extends State<CartScreen> {
             color: AppColors.dark,
           ),
         ),
-        RadioListTile<String>(
-          value: 'DELIVERY',
+        RadioGroup<String>(
           groupValue: _orderType,
-          activeColor: AppColors.primary,
-          title: const Text('Livraison'),
           onChanged: (value) {
+            if (value == null) return;
+
             setState(() {
-              _orderType = value!;
+              _orderType = value;
             });
           },
-        ),
-        RadioListTile<String>(
-          value: 'PICKUP',
-          groupValue: _orderType,
-          activeColor: AppColors.primary,
-          title: const Text('Retrait sur place'),
-          onChanged: (value) {
-            setState(() {
-              _orderType = value!;
-            });
-          },
+          child: const Column(
+            children: [
+              RadioListTile<String>(
+                value: 'DELIVERY',
+                activeColor: AppColors.primary,
+                title: Text('Livraison'),
+              ),
+              RadioListTile<String>(
+                value: 'PICKUP',
+                activeColor: AppColors.primary,
+                title: Text('Retrait sur place'),
+              ),
+            ],
+          ),
         ),
         if (_orderType == 'DELIVERY')
           TextField(

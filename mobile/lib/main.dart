@@ -1,8 +1,6 @@
-
 import 'package:flutter/material.dart';
 
-import 'screens/menu_screen.dart';
-import 'state/cart.dart';
+import 'screens/login_screen.dart';
 import 'utils.dart';
 
 void main() {
@@ -34,35 +32,7 @@ class PizzaPetesApp extends StatelessWidget {
         ),
         fontFamily: 'Roboto',
       ),
-      home: const AppInitializer(),
+      home: const LoginScreen(),
     );
-  }
-}
-
-class AppInitializer extends StatefulWidget {
-  const AppInitializer({super.key});
-
-  @override
-  State<AppInitializer> createState() => _AppInitializerState();
-}
-
-class _AppInitializerState extends State<AppInitializer> {
-  late final Cart _cart;
-
-  @override
-  void initState() {
-    super.initState();
-    _cart = Cart();
-  }
-
-  @override
-  void dispose() {
-    _cart.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MenuScreen(cart: _cart);
   }
 }

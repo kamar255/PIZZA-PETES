@@ -38,6 +38,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 @Transactional
@@ -67,6 +69,106 @@ public class OrderService {
     }
 
     // CREER UNE COMMANDE
+
+    // RECUPERER LA PIZZA FAVORITE DU CLIENT
+    public OrderItemDTO getFavoritePizza(String authenticatedEmail) {
+
+        User user = userRepository.findByEmail(authenticatedEmail)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Utilisateur introuvable"
+                ));
+
+        List<CustomerOrder> orders =
+                orderRepository.findByUserId(user.getId());
+
+        Map<Long, Integer> pizzaQuantities = new HashMap<>();
+        Map<Long, OrderItem> latestPizzaItems = new HashMap<>();
+        Map<Long, LocalDateTime> latestDates = new HashMap<>();
+
+        for (CustomerOrder order : orders) {
+
+            if (order.getStatus() == OrderStatus.PENDING
+                    || order.getStatus() == OrderStatus.CANCELLED) {
+                continue;
+            }
+
+            for (OrderItem item : order.getItems()) {
+
+                Long pizzaId = item.getPizza().getId();
+
+                pizzaQuantities.merge(
+                        pizzaId,
+                        item.getQuantity(),
+                        Integer::sum
+                );
+
+                LocalDateTime currentDate = order.getOrderDate();
+                LocalDateTime previousDate = latestDates.get(pizzaId);
+
+                if (previousDate == null
+                        || currentDate.isAfter(previousDate)) {
+
+                    latestDates.put(pizzaId, currentDate);
+                    latestPizzaItems.put(pizzaId, item);
+                }
+            }
+        }
+
+        if (pizzaQuantities.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Aucune pizza favorite trouvée"
+            );
+        }
+
+        Long favoritePizzaId = pizzaQuantities.entrySet()
+                .stream()
+                .max((a, b) -> {
+                    int quantityComparison =
+                            a.getValue().compareTo(b.getValue());
+
+                    if (quantityComparison != 0) {
+                        return quantityComparison;
+                    }
+
+                    return latestDates.get(a.getKey())
+                            .compareTo(latestDates.get(b.getKey()));
+                })
+                .orElseThrow()
+                .getKey();
+
+        OrderItem favoriteItem = latestPizzaItems.get(favoritePizzaId);
+
+        List<ToppingDTO> toppingDTOs = new ArrayList<>();
+
+        for (OrderItemTopping itemTopping : favoriteItem.getToppings()) {
+
+            Topping topping = itemTopping.getTopping();
+
+            toppingDTOs.add(new ToppingDTO(
+                    topping.getId(),
+                    topping.getName(),
+                    topping.getDescription(),
+                    itemTopping.getPriceAtPurchase()
+            ));
+        }
+
+        return new OrderItemDTO(
+                favoriteItem.getPizza().getId(),
+                favoriteItem.getPizza().getName(),
+                favoriteItem.getPizza().getImageUrl(),
+                favoriteItem.getSize().getId(),
+                favoriteItem.getSize().getName(),
+                favoriteItem.getDough().getId(),
+                favoriteItem.getDough().getName(),
+                toppingDTOs,
+                favoriteItem.getQuantity(),
+                favoriteItem.getUnitPrice(),
+                favoriteItem.getSubtotal()
+        );
+    }
+
     public OrderDTO createOrder(
             CreateOrderRequest request,
             String authenticatedEmail
@@ -296,6 +398,26 @@ public class OrderService {
 
         return orderRepository.findByUserId(userId)
                 .stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
+
+    // RECUPERER L'HISTORIQUE DU CLIENT CONNECTE
+    public List<OrderDTO> getMyOrders(String authenticatedEmail) {
+
+        User user = userRepository.findByEmail(authenticatedEmail)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Utilisateur introuvable"
+                ));
+
+        List<CustomerOrder> orders =
+                orderRepository.findByUserId(user.getId());
+
+        return orders.stream()
+                .sorted((a, b) ->
+                        b.getOrderDate().compareTo(a.getOrderDate())
+                )
                 .map(this::convertToDTO)
                 .toList();
     }

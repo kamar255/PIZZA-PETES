@@ -1,6 +1,6 @@
 
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Heart, RefreshCw, ReceiptText } from "lucide-react";
 
 import Navbar from "../../components/common/Navbar";
@@ -10,106 +10,198 @@ import orderService from "../../services/orderService";
 import favoriteOrderService from "../../services/favoriteOrderService";
 
 import "../../styles/order-page.css";
+import "./OrderHistory.css";
+
+const CART_STORAGE_KEY = "pizza-petes-cart";
 
 // Formater le prix
-const money = (value) => {
-    return `${Number(value ?? 0).toFixed(2)} DT`;
-};
+const money = (value) => `${Number(value ?? 0).toFixed(2)} DT`;
 
 // Formater la date
-const dateText = (value) => {
-    return value
-        ? new Date(value).toLocaleString("fr-TN")
-        : "Date inconnue";
-};
+const dateText = (value) =>
+    value ? new Date(value).toLocaleString("fr-TN") : "Date inconnue";
 
-// Traduire le statut de la commande
-const statusText = (status) => {
-    return ({
-        PENDING: "En attente",
-        CONFIRMED: "Confirmée",
-        PREPARING: "En préparation",
-        READY: "Prête",
-        OUT_FOR_DELIVERY: "En livraison",
-        DELIVERED: "Livrée",
-        CANCELLED: "Annulée"
-    }[status] || status || "Inconnu");
-};
-
+// Traduire les statuts
+const statusText = (status) => ({
+    PENDING: "En attente",
+    CONFIRMED: "Confirmée",
+    PREPARING: "En préparation",
+    READY: "Prête",
+    OUT_FOR_DELIVERY: "En livraison",
+    DELIVERED: "Livrée",
+    CANCELLED: "Annulée"
+}[status] || status || "Inconnu");
 
 function OrderHistory() {
+    const navigate = useNavigate();
 
     const [orders, setOrders] = useState([]);
     const [favorites, setFavorites] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-
-    // Charger l'historique des commandes
+    // Charger les commandes
     const load = async () => {
-
-        setLoading(true);
-        setError("");
-
         try {
+            setLoading(true);
+            setError("");
 
             const data = await orderService.getMyOrders();
 
-            setOrders(data);
-
+            setOrders(Array.isArray(data) ? data : []);
             setFavorites(favoriteOrderService.getFavorites());
 
-        } catch (e) {
-
+        } catch (err) {
             setError(
-                e.response?.data?.message ||
-                e.message ||
+                err.response?.data?.message ||
+                err.message ||
                 "Impossible de charger votre historique."
             );
-
         } finally {
-
             setLoading(false);
-
         }
     };
 
-
-    // Charger les commandes au démarrage du composant
     useEffect(() => {
-        load();
-    }, []);
+        let active = true;
 
+        const fetchOrders = async () => {
+            try {
+                setLoading(true);
+                const data = await orderService.getMyOrders();
+
+                if (active) {
+                    setOrders(Array.isArray(data) ? data : []);
+                    setFavorites(favoriteOrderService.getFavorites());
+                    setError("");
+                }
+            } catch (err) {
+                if (active) {
+                    setError(
+                        err.response?.data?.message ||
+                        err.message ||
+                        "Impossible de récupérer votre historique."
+                    );
+                }
+            } finally {
+                if (active) setLoading(false);
+            }
+        };
+
+        fetchOrders();
+
+        return () => {
+            active = false;
+        };
+    }, []);
 
     // Ajouter ou retirer une commande des favoris
     const toggleFavorite = (order) => {
-
         try {
-
             const updated = favoriteOrderService.isFavorite(order.id)
                 ? favoriteOrderService.remove(order.id)
                 : favoriteOrderService.add(order);
 
             setFavorites(updated);
-
-        } catch (e) {
-
-            setError(e.message);
-
+        } catch (err) {
+            setError(err.message);
         }
     };
 
+    // Trouver la pizza la plus commandée
+    const recommendedPizza = useMemo(() => {
+        const pizzaCounts = new Map();
+
+        orders
+            .filter(order => order.status !== "CANCELLED")
+            .forEach(order => {
+                const items = order.items || order.orderItems || [];
+
+                items.forEach(item => {
+                    const pizzaId = item.pizzaId;
+
+                    if (!pizzaId) return;
+
+                    const quantity = Number(item.quantity || 0);
+                    const current = pizzaCounts.get(pizzaId);
+
+                    if (current) {
+                        current.quantity += quantity;
+                    } else {
+                        pizzaCounts.set(pizzaId, {
+                            ...item,
+                            pizzaId,
+                            quantity
+                        });
+                    }
+                });
+            });
+
+        return [...pizzaCounts.values()]
+            .sort((a, b) => b.quantity - a.quantity)[0] || null;
+    }, [orders]);
+
+    // Commander à nouveau la pizza recommandée
+    const handleReorder = () => {
+        if (
+            !recommendedPizza?.pizzaId ||
+            !recommendedPizza?.sizeId ||
+            !recommendedPizza?.doughId
+        ) {
+            alert(
+                "Impossible de recommander cette pizza : certaines informations sont manquantes."
+            );
+            return;
+        }
+
+        try {
+            const savedCart = localStorage.getItem(CART_STORAGE_KEY);
+            const currentCart = savedCart ? JSON.parse(savedCart) : [];
+
+            if (!Array.isArray(currentCart)) {
+                throw new Error("Format du panier invalide.");
+            }
+
+            const toppings = Array.isArray(recommendedPizza.toppings)
+                ? recommendedPizza.toppings
+                : [];
+
+            const cartItem = {
+                id: `custom-${Date.now()}`,
+                pizzaId: recommendedPizza.pizzaId,
+                name: recommendedPizza.pizzaName,
+                imageUrl: recommendedPizza.imageUrl,
+                price: Number(recommendedPizza.unitPrice || 0),
+                quantity: 1,
+                sizeId: recommendedPizza.sizeId,
+                sizeName: recommendedPizza.sizeName,
+                doughId: recommendedPizza.doughId,
+                doughName: recommendedPizza.doughName,
+                toppingIds: toppings.map(t => t.id),
+                toppingNames: toppings.map(t => t.name)
+            };
+
+            localStorage.setItem(
+                CART_STORAGE_KEY,
+                JSON.stringify([...currentCart, cartItem])
+            );
+
+            alert("Pizza ajoutée au panier avec succès !");
+            navigate("/menu");
+
+        } catch (err) {
+            console.error("ERREUR RE-ORDER :", err);
+            alert("Impossible d'ajouter cette pizza au panier.");
+        }
+    };
 
     return (
         <div className="app">
-
             <Navbar />
 
             <main className="orders-page">
 
-                {/* En-tête de la page */}
                 <header className="orders-heading">
-
                     <span className="orders-eyebrow">
                         ESPACE CLIENT
                     </span>
@@ -119,15 +211,12 @@ function OrderHistory() {
                     </h1>
 
                     <p>
-                        Retrouvez vos commandes précédentes et consultez leurs détails.
+                        Retrouvez vos commandes précédentes
+                        et consultez leurs détails.
                     </p>
-
                 </header>
 
-
-                {/* Barre des commandes et bouton actualiser */}
                 <div className="orders-toolbar">
-
                     <strong>
                         {orders.length} commande(s)
                     </strong>
@@ -135,166 +224,159 @@ function OrderHistory() {
                     <button
                         className="order-button order-button-light"
                         onClick={load}
+                        disabled={loading}
                     >
                         <RefreshCw size={16} />
                         Actualiser
                     </button>
-
                 </div>
 
-
-                {/* Affichage du chargement */}
                 {loading ? (
-
                     <div className="order-state">
-                        Chargement de vos commandes…
+                        Chargement de vos commandes...
                     </div>
-
                 ) : error ? (
-
-                    /* Affichage des erreurs */
                     <div className="order-state order-error">
-
                         {error}
 
                         <p>
-                            Vérifiez que l'API client est disponible et que vous êtes connecté.
+                            Vérifiez que vous êtes connecté et que l'API est disponible.
                         </p>
 
-                        <button
-                            className="order-button"
-                            onClick={load}
-                        >
+                        <button className="order-button" onClick={load}>
                             Réessayer
                         </button>
-
                     </div>
-
-                ) : orders.length === 0 ? (
-
-                    /* Aucune commande */
-                    <div className="order-state">
-
-                        <ReceiptText size={42} />
-
-                        <h2>
-                            Aucune commande pour le moment
-                        </h2>
-
-                        <p>
-                            Vos commandes apparaîtront ici après validation.
-                        </p>
-
-                        <Link
-                            className="order-button"
-                            to="/menu"
-                        >
-                            Découvrir le menu
-                        </Link>
-
-                    </div>
-
                 ) : (
+                    <>
+                        {/* Recommandation de Raoua */}
+                        {recommendedPizza && (
+                            <div className="recommended-pizza">
+                                <h2>🍕 Notre recommandation pour vous</h2>
 
-                    /* Liste des commandes */
-                    <div className="order-list">
+                                <p>Votre pizza la plus commandée !</p>
 
-                        {orders.map(order => {
+                                {recommendedPizza.imageUrl && (
+                                    <img
+                                        src={recommendedPizza.imageUrl}
+                                        alt={recommendedPizza.pizzaName || "Pizza"}
+                                        width="150"
+                                    />
+                                )}
 
-                            const fav = favorites.some(
-                                item => String(item.id) === String(order.id)
-                            );
+                                <h3>{recommendedPizza.pizzaName}</h3>
 
-                            return (
+                                <p>
+                                    Taille : {recommendedPizza.sizeName || "Non précisée"}
+                                </p>
 
-                                <article
-                                    className="order-card"
-                                    key={order.id}
+                                <p>
+                                    Pâte : {recommendedPizza.doughName || "Non précisée"}
+                                </p>
+
+                                <p>
+                                    Commandée {recommendedPizza.quantity} fois.
+                                </p>
+
+                                <button
+                                    type="button"
+                                    className="primary-button"
+                                    onClick={handleReorder}
                                 >
+                                    Re-order
+                                </button>
+                            </div>
+                        )}
 
-                                    {/* Informations principales */}
-                                    <div className="order-card-top">
+                        {orders.length === 0 ? (
+                            <div className="order-state">
+                                <ReceiptText size={42} />
 
-                                        <div>
+                                <h2>Aucune commande pour le moment</h2>
 
-                                            <span className="order-number">
-                                                Commande #{order.id}
-                                            </span>
+                                <p>
+                                    Vos commandes apparaîtront ici après validation.
+                                </p>
 
-                                            <p>
-                                                {dateText(order.orderDate)}
-                                            </p>
+                                <Link className="order-button" to="/menu">
+                                    Découvrir le menu
+                                </Link>
+                            </div>
+                        ) : (
+                            <div className="order-list">
+                                {orders.map(order => {
+                                    const fav = favorites.some(
+                                        item => String(item.id) === String(order.id)
+                                    );
 
-                                        </div>
-
-                                        <span
-                                            className={`order-status status-${String(order.status || '').toLowerCase()}`}
+                                    return (
+                                        <article
+                                            className="order-card"
+                                            key={order.id}
                                         >
-                                            {statusText(order.status)}
-                                        </span>
+                                            <div className="order-card-top">
+                                                <div>
+                                                    <span className="order-number">
+                                                        Commande #{order.id}
+                                                    </span>
 
-                                    </div>
+                                                    <p>{dateText(order.orderDate)}</p>
+                                                </div>
 
+                                                <span
+                                                    className={`history-order-status status-${String(order.status || "").toLowerCase()}`}
+                                                >
+                                                    {statusText(order.status)}
+                                                </span>
+                                            </div>
 
-                                    {/* Prix et nombre d'articles */}
-                                    <div className="order-card-info">
+                                            <div className="order-card-info">
+                                                <span>
+                                                    {(order.items || order.orderItems || []).length}
+                                                    {" "}article(s)
+                                                </span>
 
-                                        <span>
-                                            {order.items?.length ?? order.orderItems?.length ?? 0}
-                                            {" "}article(s)
-                                        </span>
+                                                <strong>
+                                                    {money(order.totalPrice)}
+                                                </strong>
+                                            </div>
 
-                                        <strong>
-                                            {money(order.totalPrice)}
-                                        </strong>
+                                            <div className="order-card-actions">
+                                                <Link
+                                                    className="order-button"
+                                                    to={`/profile/orders/${order.id}`}
+                                                >
+                                                    Voir les détails
+                                                </Link>
 
-                                    </div>
+                                                <button
+                                                    className={`order-button ${fav
+                                                        ? "order-button-favorite active"
+                                                        : "order-button-light"}`}
+                                                    onClick={() => toggleFavorite(order)}
+                                                >
+                                                    <Heart
+                                                        size={16}
+                                                        fill={fav ? "currentColor" : "none"}
+                                                    />
 
-
-                                    {/* Actions sur la commande */}
-                                    <div className="order-card-actions">
-
-                                        <Link
-                                            className="order-button"
-                                            to={`/profile/orders/${order.id}`}
-                                        >
-                                            Voir les détails
-                                        </Link>
-
-                                        <button
-                                            className={`order-button ${fav ? 'order-button-favorite active' : 'order-button-light'}`}
-                                            onClick={() => toggleFavorite(order)}
-                                        >
-
-                                            <Heart
-                                                size={16}
-                                                fill={fav ? "currentColor" : "none"}
-                                            />
-
-                                            {fav
-                                                ? "Retirer des favoris"
-                                                : "Ajouter aux favoris"
-                                            }
-
-                                        </button>
-
-                                    </div>
-
-                                </article>
-
-                            );
-
-                        })}
-
-                    </div>
-
+                                                    {fav
+                                                        ? "Retirer des favoris"
+                                                        : "Ajouter aux favoris"}
+                                                </button>
+                                            </div>
+                                        </article>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </>
                 )}
-
             </main>
 
             <Footer />
-
         </div>
     );
 }
+
 export default OrderHistory;

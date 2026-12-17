@@ -109,45 +109,8 @@ class Topping {
   }
 }
 
-
-double _toDouble(dynamic value) {
-  if (value == null) return 0.0;
-  if (value is num) return value.toDouble();
-  return double.tryParse(value.toString()) ?? 0.0;
-}
-class OrderItem {
-  final int? pizzaId;
-  final String pizzaName;
-  final int quantity;
-  final double unitPrice;
-  final double subtotal;
-  final String? sizeName;
-  final String? doughName;
-
-  OrderItem({
-    this.pizzaId,
-    required this.pizzaName,
-    required this.quantity,
-    required this.unitPrice,
-    required this.subtotal,
-    this.sizeName,
-    this.doughName,
-  });
-
-  factory OrderItem.fromJson(Map<String, dynamic> json) {
-    return OrderItem(
-      pizzaId: json['pizzaId'] as int?,
-      pizzaName: json['pizzaName']?.toString() ?? 'Pizza',
-      quantity: (json['quantity'] as num?)?.toInt() ?? 0,
-      unitPrice: _toDouble(json['unitPrice']),
-      subtotal: _toDouble(json['subtotal']),
-      sizeName: json['sizeName']?.toString(),
-      doughName: json['doughName']?.toString(),
-    );
-  }
-}
-
-class CustomerOrder {
+// Modèle d'une commande
+class Order {
   final int id;
   final double totalPrice;
   final String status;
@@ -156,38 +119,105 @@ class CustomerOrder {
   final String? orderType;
   final List<OrderItem> items;
 
-  CustomerOrder({
+  Order({
     required this.id,
     required this.totalPrice,
     required this.status,
     this.orderDate,
     this.deliveryAddress,
     this.orderType,
-    required this.items,
+    this.items = const [],
   });
 
-  factory CustomerOrder.fromJson(Map<String, dynamic> json) {
-    final rawItems = json['items'];
-
-    return CustomerOrder(
-      id: (json['id'] as num).toInt(),
+  factory Order.fromJson(Map<String, dynamic> json) {
+    return Order(
+      id: _toInt(json['id']),
       totalPrice: _toDouble(json['totalPrice']),
       status: json['status']?.toString() ?? 'PENDING',
-      orderDate: json['orderDate'] == null
-          ? null
-          : DateTime.tryParse(json['orderDate'].toString()),
+      orderDate: DateTime.tryParse(
+        json['orderDate']?.toString() ?? '',
+      ),
       deliveryAddress: json['deliveryAddress']?.toString(),
       orderType: json['orderType']?.toString(),
-      items: rawItems is List
-          ? rawItems
-              .whereType<Map<String, dynamic>>()
-              .map((item) => OrderItem.fromJson(item))
-              .toList()
-          : [],
+      items: (json['items'] as List? ?? [])
+          .whereType<Map<String, dynamic>>()
+          .map((item) => OrderItem.fromJson(item))
+          .toList(),
     );
   }
+}
 
-  int get totalQuantity {
-    return items.fold(0, (total, item) => total + item.quantity);
+// Détails d'une commande
+class OrderItem {
+  final int pizzaId;
+  final String pizzaName;
+  final String? imageUrl;
+  final String? sizeName;
+  final String? doughName;
+  final int quantity;
+  final double unitPrice;
+  final double subtotal;
+  final List<OrderTopping> toppings;
+
+  OrderItem({
+    required this.pizzaId,
+    required this.pizzaName,
+    this.imageUrl,
+    this.sizeName,
+    this.doughName,
+    required this.quantity,
+    required this.unitPrice,
+    required this.subtotal,
+    this.toppings = const [],
+  });
+
+  factory OrderItem.fromJson(Map<String, dynamic> json) {
+    return OrderItem(
+      pizzaId: _toInt(json['pizzaId']),
+      pizzaName: json['pizzaName']?.toString() ?? '',
+      imageUrl: json['imageUrl']?.toString(),
+      sizeName: json['sizeName']?.toString(),
+      doughName: json['doughName']?.toString(),
+      quantity: _toInt(json['quantity']),
+      unitPrice: _toDouble(json['unitPrice']),
+      subtotal: _toDouble(json['subtotal']),
+      toppings: (json['toppings'] as List? ?? [])
+          .whereType<Map<String, dynamic>>()
+          .map((item) => OrderTopping.fromJson(item))
+          .toList(),
+    );
   }
+}
+
+// Garnitures d'une pizza commandée
+class OrderTopping {
+  final int id;
+  final String name;
+  final double price;
+
+  OrderTopping({
+    required this.id,
+    required this.name,
+    required this.price,
+  });
+
+  factory OrderTopping.fromJson(Map<String, dynamic> json) {
+    return OrderTopping(
+      id: _toInt(json['id']),
+      name: json['name']?.toString() ?? '',
+      price: _toDouble(json['price']),
+    );
+  }
+}
+
+int _toInt(dynamic value) {
+  if (value == null) return 0;
+  if (value is num) return value.toInt();
+  return int.tryParse(value.toString()) ?? 0;
+}
+
+double _toDouble(dynamic value) {
+  if (value == null) return 0.0;
+  if (value is num) return value.toDouble();
+  return double.tryParse(value.toString()) ?? 0.0;
 }

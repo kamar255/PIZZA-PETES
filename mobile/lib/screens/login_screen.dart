@@ -35,36 +35,12 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      // 1. Envoyer les informations de connexion au backend
       final response = await _apiService.login(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
 
-      // 2. Récupérer le token JWT
-      final token = response['token'] ??
-          response['accessToken'] ??
-          response['jwt'];
-
-      if (token == null || token.toString().isEmpty) {
-        throw Exception(
-          'Le serveur n’a pas retourné de token de connexion.',
-        );
-      }
-
-      // 3. Sauvegarder le token dans le téléphone / navigateur
-      await _apiService.saveToken(token.toString());
-
-      // 4. Récupérer les informations de l'utilisateur
       final user = response['user'];
-
-      if (user == null) {
-        throw Exception(
-          'Les informations de l’utilisateur sont introuvables.',
-        );
-      }
-
-      // 5. Vérifier le rôle de l'utilisateur
       final role = user['role']
           ?.toString()
           .replaceAll('ROLE_', '')
@@ -80,14 +56,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (!mounted) return;
 
-      // 6. Rediriger vers le menu principal
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (context) => MenuScreen(cart: _cart),
         ),
       );
-
     } catch (e) {
       if (!mounted) return;
 
