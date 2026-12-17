@@ -10,7 +10,7 @@ import Navbar from "../../components/common/Navbar";
 import Footer from "../../components/common/Footer";
 import Input from "../../components/common/Input";
 import Button from "../../components/common/Button";
-
+import ClientNotificationBell from  "../../components/notification/ClientNotificationBell";
 
 import "./EditProfile.css";
 function EditProfile() {
@@ -99,7 +99,7 @@ function EditProfile() {
   return (
     <div className="app">
       <Navbar cartCount={0} onOpenCart={() => {}} />
-
+      <ClientNotificationBell />
       <main className="edit-profile-page">
         <section className="edit-profile-card">
 

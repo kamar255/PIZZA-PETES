@@ -1,4 +1,3 @@
-
 package com.pizzapetes.config;
 
 import com.pizzapetes.security.JwtAuthFilter;
@@ -106,7 +105,25 @@ public class SecurityConfig {
                         // Autres utilisateurs : ADMIN
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
 
-                        // Commandes READY : ADMIN et LIVREUR
+                        // Commandes prêtes pour livraison
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/orders/delivery/ready"
+                        ).hasAnyRole("ADMIN", "LIVREUR")
+
+                        // Commencer une livraison
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/orders/*/start-delivery"
+                        ).hasAnyRole("ADMIN", "LIVREUR")
+
+                        // Terminer une livraison
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/orders/*/complete-delivery"
+                        ).hasAnyRole("ADMIN", "LIVREUR")
+
+                        // Consultation des commandes READY : ADMIN et LIVREUR
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/orders/status/READY"
@@ -124,13 +141,14 @@ public class SecurityConfig {
                                 "/api/orders/my-orders"
                         ).hasRole("CLIENT")
 
-                        // Détail des commandes : utilisateur connecté
+                        // Détail d'une commande : utilisateur connecté
+                        // (le service vérifie que c'est bien sa commande)
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/orders/*"
                         ).authenticated()
 
-                        // Consultation générale : ADMIN
+                        // Consultation générale des commandes : ADMIN
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/orders",
@@ -138,7 +156,7 @@ public class SecurityConfig {
                                 "/api/orders/user/**"
                         ).hasRole("ADMIN")
 
-                        // Modification du statut : ADMIN
+                        // Modification générale du statut : ADMIN
                         .requestMatchers(
                                 HttpMethod.PATCH,
                                 "/api/orders/*/status"
@@ -156,7 +174,11 @@ public class SecurityConfig {
                                 "/api/orders"
                         ).authenticated()
 
-                        // Autres routes
+                        // Notifications : utilisateurs authentifiés
+                        .requestMatchers("/api/notifications/**")
+                        .hasAnyRole("CLIENT", "ADMIN")
+
+                        // Autres routes : authentification obligatoire
                         .anyRequest().authenticated()
                 )
 

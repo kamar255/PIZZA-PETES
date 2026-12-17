@@ -1,0 +1,14 @@
+
+.client-notification-position {
+  position: fixed;
+  top: 90px;
+  right: 25px;
+  z-index: 1200;
+}
+
+@media (max-width: 768px) {
+  .client-notification-position {
+    top: 80px;
+    right: 15px;
+  }
+}

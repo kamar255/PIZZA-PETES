@@ -1,4 +1,3 @@
-
 import api from "./api";
 
 const orderService = {
@@ -14,9 +13,15 @@ const orderService = {
     return response.data;
   },
 
-  // Récupérer les commandes du client connecté
+  // Récupérer les commandes du client connecté (historique)
   getMyOrders: async () => {
     const response = await api.get("/orders/my-orders");
+    return response.data;
+  },
+
+  // Récupérer la pizza favorite du client
+  getFavoritePizza: async () => {
+    const response = await api.get("/orders/favorite");
     return response.data;
   },
 
@@ -55,15 +60,21 @@ const orderService = {
     return response.data;
   },
 
-  // Récupérer la pizza favorite du client
-  getFavoritePizza: async () => {
-    const response = await api.get("/orders/favorite");
+  // Récupérer les commandes prêtes pour livraison
+  getReadyDeliveryOrders: async () => {
+    const response = await api.get("/orders/delivery/ready");
     return response.data;
   },
 
-  // Récupérer l'historique du client connecté
-  getMyOrders: async () => {
-    const response = await api.get("/orders/my-orders");
+  // Commencer une livraison
+  startDelivery: async (id) => {
+    const response = await api.patch(`/orders/${id}/start-delivery`);
+    return response.data;
+  },
+
+  // Terminer une livraison
+  completeDelivery: async (id) => {
+    const response = await api.patch(`/orders/${id}/complete-delivery`);
     return response.data;
   },
 

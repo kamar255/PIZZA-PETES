@@ -19,8 +19,10 @@ function MesLivraisons() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [updatingOrder, setUpdatingOrder] = useState(null);
+  const [success, setSuccess] = useState("");
 
-  // Récupérer uniquement les commandes READY
+  // Récupérer les commandes prêtes pour livraison
   const fetchDeliveries = useCallback(async (isRefresh = false) => {
     try {
       if (isRefresh) {
@@ -28,21 +30,15 @@ function MesLivraisons() {
       }
 
       setError("");
+      setSuccess("");
 
-      const data = await orderService.getReadyOrders();
+      const data = await orderService.getReadyDeliveryOrders();
 
       if (!Array.isArray(data)) {
         throw new Error("Format des commandes invalide.");
       }
 
-      const deliveries = data.filter(
-        (order) =>
-          order.status === "READY" &&
-          order.orderType?.toUpperCase() === "DELIVERY"
-      );
-
-      setOrders(deliveries);
-
+      setOrders(data);
     } catch (err) {
       console.error("Erreur de récupération des livraisons :", err);
 
@@ -51,7 +47,7 @@ function MesLivraisons() {
         err.message ||
         "Impossible de récupérer les livraisons."
       );
-
+      
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -59,51 +55,92 @@ function MesLivraisons() {
   }, []);
 
   // Chargement initial
-  useEffect(() => {
-    let cancelled = false;
+useEffect(() => {
+  let cancelled = false;
 
-    const loadDeliveries = async () => {
-      try {
-        const data = await orderService.getReadyOrders();
+  orderService.getReadyDeliveryOrders()
+    .then((data) => {
+      if (cancelled) return;
 
-        if (!Array.isArray(data)) {
-          throw new Error("Format des commandes invalide.");
-        }
-
-        if (!cancelled) {
-          const deliveries = data.filter(
-            (order) =>
-              order.status === "READY" &&
-              order.orderType?.toUpperCase() === "DELIVERY"
-          );
-
-          setOrders(deliveries);
-        }
-
-      } catch (err) {
-        console.error("Erreur de récupération :", err);
-
-        if (!cancelled) {
-          setError(
-            err.response?.data?.message ||
-            err.message ||
-            "Impossible de récupérer les livraisons."
-          );
-        }
-
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+      if (!Array.isArray(data)) {
+        throw new Error("Format des commandes invalide.");
       }
-    };
 
-    loadDeliveries();
+      setOrders(data);
+    })
+    .catch((err) => {
+      if (cancelled) return;
 
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+      console.error("Erreur de récupération :", err);
+
+      setError(
+        err.response?.data?.message ||
+        err.message ||
+        "Impossible de récupérer les livraisons."
+      );
+    })
+    .finally(() => {
+      if (!cancelled) {
+        setLoading(false);
+      }
+    });
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
+
+  // Commencer la livraison
+  const handleStartDelivery = async (id) => {
+    try {
+      setUpdatingOrder(id);
+      setError("");
+      setSuccess("");
+
+      await orderService.startDelivery(id);
+
+      setOrders((prev) =>
+        prev.map((order) =>
+          order.id === id
+            ? { ...order, status: "OUT_FOR_DELIVERY" }
+            : order
+        )
+      );
+
+      setSuccess(`La commande #${id} est maintenant en livraison.`);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Impossible de démarrer la livraison."
+      );
+    } finally {
+      setUpdatingOrder(null);
+    }
+  };
+
+  // Terminer la livraison
+  const handleCompleteDelivery = async (id) => {
+    try {
+      setUpdatingOrder(id);
+      setError("");
+      setSuccess("");
+
+      await orderService.completeDelivery(id);
+
+      setOrders((prev) =>
+        prev.filter((order) => order.id !== id)
+      );
+
+      setSuccess(`La commande #${id} a été livrée avec succès.`);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Impossible de terminer la livraison."
+      );
+    } finally {
+      setUpdatingOrder(null);
+    }
+  };
 
   // Format de la date
   const formatDate = (date) => {
@@ -166,7 +203,7 @@ function MesLivraisons() {
 
           <div>
             <p>Livraisons prêtes</p>
-            <h2>{orders.length}</h2>
+            <h2>{orders.filter(order => order.status === "READY").length}</h2>
           </div>
         </div>
 
@@ -176,8 +213,10 @@ function MesLivraisons() {
           </div>
 
           <div>
-            <p>Statut</p>
-            <h2 className="ready-status">Prête</h2>
+            <p>En livraison</p>
+            <h2>
+              {orders.filter(order => order.status === "OUT_FOR_DELIVERY").length}
+            </h2>
           </div>
         </div>
       </div>
@@ -187,6 +226,14 @@ function MesLivraisons() {
         <div className="deliveries-error">
           <AlertCircle size={20} />
           <span>{error}</span>
+        </div>
+      )}
+
+      {/* SUCCÈS */}
+      {success && (
+        <div className="deliveries-success">
+          <CheckCircle size={20} />
+          <span>{success}</span>
         </div>
       )}
 
@@ -245,7 +292,9 @@ function MesLivraisons() {
 
                   <span className="delivery-status">
                     <CheckCircle size={14} />
-                    Prête
+                    {order.status === "READY"
+                      ? "Prête"
+                      : "En livraison"}
                   </span>
                 </div>
 
@@ -286,6 +335,68 @@ function MesLivraisons() {
                   </span>
                 </div>
 
+                <div className="delivery-separator" />
+
+                {/* ADRESSE */}
+                <h3 className="delivery-section-title">
+                  <Truck size={18} />
+                  Adresse de livraison
+                </h3>
+
+                <div className="delivery-info">
+                  <span>
+                    {order.deliveryAddress || "Adresse non disponible"}
+                  </span>
+                </div>
+
+                {/* DÉTAILS COMMANDE */}
+                <h3 className="delivery-section-title">
+                  Détails de la commande
+                </h3>
+
+                {order.items?.map((item, index) => (
+                  <div className="delivery-info" key={index}>
+                    <span>
+                      {item.quantity} × {item.pizzaName}
+                      {item.sizeName ? ` (${item.sizeName})` : ""}
+                    </span>
+                  </div>
+                ))}
+
+                <p className="delivery-total">
+                  Total : {order.totalPrice} DT
+                </p>
+
+                {/* BOUTONS */}
+                <div className="delivery-actions">
+
+                  {order.status === "READY" && (
+                    <button
+                      className="delivery-start-button"
+                      onClick={() => handleStartDelivery(order.id)}
+                      disabled={updatingOrder === order.id}
+                    >
+                      <Truck size={17} />
+                      {updatingOrder === order.id
+                        ? "Mise à jour..."
+                        : "En livraison"}
+                    </button>
+                  )}
+
+                  {order.status === "OUT_FOR_DELIVERY" && (
+                    <button
+                      className="delivery-complete-button"
+                      onClick={() => handleCompleteDelivery(order.id)}
+                      disabled={updatingOrder === order.id}
+                    >
+                      <CheckCircle size={17} />
+                      {updatingOrder === order.id
+                        ? "Mise à jour..."
+                        : "Livrée"}
+                    </button>
+                  )}
+
+                </div>
               </article>
             );
           })}

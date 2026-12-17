@@ -9,6 +9,7 @@ import MenuSection from "../../components/home/MenuSection";
 import StorySection from "../../components/home/StorySection";
 import DeliveryBanner from "../../components/home/DeliveryBanner";
 
+import ClientNotificationBell from "../../components/notification/ClientNotificationBell";
 import pizzaService from "../../services/pizzaService";
 
 const CART_STORAGE_KEY = "pizza-petes-cart";
@@ -102,7 +103,7 @@ function Home() {
   return (
     <div className="app">
       <Navbar cartCount={cartCount} onOpenCart={goToMenu} />
-
+      <ClientNotificationBell />
       <main>
         <Hero />
 

@@ -15,8 +15,10 @@ import com.pizzapetes.entity.Pizza;
 import com.pizzapetes.entity.Size;
 import com.pizzapetes.entity.Topping;
 import com.pizzapetes.entity.User;
+import com.pizzapetes.entity.Notification;
 
 import com.pizzapetes.enums.OrderStatus;
+import com.pizzapetes.enums.RoleName;
 
 import com.pizzapetes.repository.DoughRepository;
 import com.pizzapetes.repository.OrderRepository;
@@ -24,6 +26,7 @@ import com.pizzapetes.repository.PizzaRepository;
 import com.pizzapetes.repository.SizeRepository;
 import com.pizzapetes.repository.ToppingRepository;
 import com.pizzapetes.repository.UserRepository;
+import com.pizzapetes.repository.NotificationRepository;
 
 import jakarta.transaction.Transactional;
 
@@ -48,6 +51,7 @@ public class OrderService {
     private final SizeRepository sizeRepository;
     private final DoughRepository doughRepository;
     private final ToppingRepository toppingRepository;
+    private final NotificationRepository notificationRepository;
 
     public OrderService(
             OrderRepository orderRepository,
@@ -55,7 +59,8 @@ public class OrderService {
             PizzaRepository pizzaRepository,
             SizeRepository sizeRepository,
             DoughRepository doughRepository,
-            ToppingRepository toppingRepository
+            ToppingRepository toppingRepository,
+            NotificationRepository notificationRepository
     ) {
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
@@ -63,6 +68,7 @@ public class OrderService {
         this.sizeRepository = sizeRepository;
         this.doughRepository = doughRepository;
         this.toppingRepository = toppingRepository;
+        this.notificationRepository = notificationRepository;
     }
 
     // CREER UNE COMMANDE
@@ -241,6 +247,14 @@ public class OrderService {
 
         CustomerOrder savedOrder = orderRepository.save(order);
 
+        // Notification pour tous les administrateurs
+        createAdminNotifications(
+                savedOrder,
+                "Nouvelle commande #" + savedOrder.getId()
+                        + " reçue de " + user.getFirstName()
+                        + " " + user.getLastName() + "."
+        );
+
         return convertToDTO(savedOrder);
     }
 
@@ -365,6 +379,140 @@ public class OrderService {
         return convertToDTO(order);
     }
 
+    // CREER UNE NOTIFICATION POUR LE CLIENT
+    private void createOrderNotification(CustomerOrder order, String message) {
+
+        Notification notification = new Notification();
+
+        notification.setUser(order.getUser());
+        notification.setOrder(order);
+        notification.setMessage(message);
+
+        notificationRepository.save(notification);
+    }
+
+    // CREER UNE NOTIFICATION POUR TOUS LES ADMINISTRATEURS
+    private void createAdminNotifications(
+            CustomerOrder order,
+            String message
+    ) {
+
+        List<User> admins =
+                userRepository.findByRole_Name(RoleName.ADMIN);
+
+        for (User admin : admins) {
+
+            Notification notification = new Notification();
+
+            notification.setUser(admin);
+            notification.setOrder(order);
+            notification.setMessage(message);
+
+            notificationRepository.save(notification);
+        }
+    }
+
+    // Récupérer les commandes prêtes pour livraison
+    public List<OrderDTO> getReadyDeliveryOrders() {
+
+        return orderRepository
+                .findByOrderTypeIgnoreCaseAndStatus(
+                        "DELIVERY",
+                        OrderStatus.READY
+                )
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
+
+    // COMMENCER LA LIVRAISON D'UNE COMMANDE
+    public OrderDTO startDelivery(Long id) {
+
+        CustomerOrder order = orderRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Commande introuvable"
+                ));
+
+        if (!"DELIVERY".equalsIgnoreCase(order.getOrderType())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Cette commande n'est pas une commande de livraison"
+            );
+        }
+
+        if (order.getStatus() != OrderStatus.READY) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La commande doit être prête avant la livraison"
+            );
+        }
+
+        order.setStatus(OrderStatus.OUT_FOR_DELIVERY);
+
+        CustomerOrder savedOrder = orderRepository.save(order);
+
+        // Notification pour le client
+        createOrderNotification(
+                savedOrder,
+                "Votre commande #" + savedOrder.getId()
+                        + " est en cours de livraison."
+        );
+
+        // Notification pour les administrateurs
+        createAdminNotifications(
+                savedOrder,
+                "La commande #" + savedOrder.getId()
+                        + " est maintenant en cours de livraison."
+        );
+
+        return convertToDTO(savedOrder);
+    }
+
+    // TERMINER LA LIVRAISON D'UNE COMMANDE
+    public OrderDTO completeDelivery(Long id) {
+
+        CustomerOrder order = orderRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Commande introuvable"
+                ));
+
+        if (!"DELIVERY".equalsIgnoreCase(order.getOrderType())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Cette commande n'est pas une commande de livraison"
+            );
+        }
+
+        if (order.getStatus() != OrderStatus.OUT_FOR_DELIVERY) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La commande doit être en livraison"
+            );
+        }
+
+        order.setStatus(OrderStatus.DELIVERED);
+
+        CustomerOrder savedOrder = orderRepository.save(order);
+
+        // Notification pour le client
+        createOrderNotification(
+                savedOrder,
+                "Votre commande #" + savedOrder.getId()
+                        + " a été livrée."
+        );
+
+        // Notification pour les administrateurs
+        createAdminNotifications(
+                savedOrder,
+                "La commande #" + savedOrder.getId()
+                        + " a été livrée."
+        );
+
+        return convertToDTO(savedOrder);
+    }
+
     // MODIFIER LE STATUT D'UNE COMMANDE
     public OrderDTO updateOrderStatus(Long id, OrderStatus status) {
 
@@ -381,9 +529,43 @@ public class OrderService {
             );
         }
 
+        OrderStatus oldStatus = order.getStatus();
+
         order.setStatus(status);
 
-        return convertToDTO(orderRepository.save(order));
+        CustomerOrder savedOrder = orderRepository.save(order);
+
+        // Envoyer les notifications uniquement si le statut a changé
+        if (oldStatus != status) {
+
+            // Notification pour les administrateurs
+            createAdminNotifications(
+                    savedOrder,
+                    "Le statut de la commande #" + savedOrder.getId()
+                            + " a changé : " + status.name() + "."
+            );
+
+            // Notification pour le client uniquement pour ces deux statuts
+            if (status == OrderStatus.OUT_FOR_DELIVERY) {
+
+                createOrderNotification(
+                        savedOrder,
+                        "Votre commande #" + savedOrder.getId()
+                                + " est en cours de livraison."
+                );
+            }
+
+            if (status == OrderStatus.DELIVERED) {
+
+                createOrderNotification(
+                        savedOrder,
+                        "Votre commande #" + savedOrder.getId()
+                                + " a été livrée."
+                );
+            }
+        }
+
+        return convertToDTO(savedOrder);
     }
 
     // SUPPRIMER UNE COMMANDE
