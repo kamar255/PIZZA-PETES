@@ -1,6 +1,5 @@
-
 import 'package:flutter/material.dart';
-
+import 'order_history_screen.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
 import '../state/cart.dart';
@@ -97,13 +96,31 @@ class _MenuScreenState extends State<MenuScreen> {
             fontSize: 23,
           ),
         ),
-        actions: [
-          CartButton(
-            cart: widget.cart,
-            onPressed: _openCart,
-          ),
-          const SizedBox(width: 10),
-        ],
+  actions: [
+    IconButton(
+      icon: const Icon(
+      Icons.history,
+      color: AppColors.primary,
+    ),
+    tooltip: 'Historique des commandes',
+    onPressed: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) =>
+              const OrderHistoryScreen(),
+        ),
+      );
+    },
+  ),
+
+  CartButton(
+    cart: widget.cart,
+    onPressed: _openCart,
+  ),
+
+  const SizedBox(width: 10),
+],
       ),
       body: RefreshIndicator(
         onRefresh: () async {

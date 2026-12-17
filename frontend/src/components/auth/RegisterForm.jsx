@@ -67,6 +67,76 @@ function RegisterForm({
           disabled={loading}
         />
 
+  {/* Adresse */}
+    <div className="form-group">
+    <label htmlFor="address">Adresse *</label>
+
+    <input
+        type="text"
+        id="address"
+        name="address"
+        value={formData.address}
+        onChange={handleChange}
+        placeholder="Votre adresse"
+        required
+    />
+</div>
+
+{/* Ville */}
+<div className="form-group">
+    <label htmlFor="city">Ville *</label>
+
+    <input
+        type="text"
+        id="city"
+        name="city"
+        value={formData.city}
+        onChange={handleChange}
+        placeholder="Votre ville"
+        required
+    />
+</div>
+
+{/* État / Gouvernorat */}
+<div className="form-group">
+    <label htmlFor="state">État / Gouvernorat *</label>
+
+    <select
+        id="state"
+        name="state"
+        value={formData.state}
+        onChange={handleChange}
+        required
+    >
+        <option value="">Sélectionnez votre gouvernorat</option>
+        <option value="Tunis">Tunis</option>
+        <option value="Ariana">Ariana</option>
+        <option value="Ben Arous">Ben Arous</option>
+        <option value="Manouba">Manouba</option>
+        <option value="Nabeul">Nabeul</option>
+        <option value="Zaghouan">Zaghouan</option>
+        <option value="Bizerte">Bizerte</option>
+        <option value="Béja">Béja</option>
+        <option value="Jendouba">Jendouba</option>
+        <option value="Kef">Kef</option>
+        <option value="Siliana">Siliana</option>
+        <option value="Sousse">Sousse</option>
+        <option value="Monastir">Monastir</option>
+        <option value="Mahdia">Mahdia</option>
+        <option value="Sfax">Sfax</option>
+        <option value="Kairouan">Kairouan</option>
+        <option value="Kasserine">Kasserine</option>
+        <option value="Sidi Bouzid">Sidi Bouzid</option>
+        <option value="Gabès">Gabès</option>
+        <option value="Médenine">Médenine</option>
+        <option value="Tataouine">Tataouine</option>
+        <option value="Gafsa">Gafsa</option>
+        <option value="Tozeur">Tozeur</option>
+        <option value="Kébili">Kébili</option>
+    </select>
+</div>
+
+
         <Input
           label="Numéro de téléphone"
           type="tel"

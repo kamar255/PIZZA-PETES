@@ -1,7 +1,16 @@
-
+import 'package:flutter/foundation.dart';
 class ApiConfig {
   // Android Emulator : localhost de ton ordinateur
-  static const String baseUrl = 'http://10.0.2.2:8080/api';
+  static String get baseUrl {
+    if (kIsWeb) {
+      return 'http://localhost:8080/api';
+    } else {
+      return 'http://10.0.2.2:8080/api';
+    }
+  }
+
+  // Garde ici tes autres constantes :
+  // availablePizzas, myOrders, orders, etc.
 
   // Routes API
   static const String pizzas = '/pizzas';
