@@ -1,11 +1,9 @@
-
 package com.pizzapetes.controller;
 
 import com.pizzapetes.dto.CreateOrderRequest;
 import com.pizzapetes.dto.OrderDTO;
 import com.pizzapetes.enums.OrderStatus;
 import com.pizzapetes.service.OrderService;
-import com.pizzapetes.dto.OrderItemDTO;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,27 +20,6 @@ public class OrderController {
 
     public OrderController(OrderService orderService) {
         this.orderService = orderService;
-    }
-
-    // Récupérer la pizza favorite du client
-    @GetMapping("/favorite")
-    public ResponseEntity<OrderItemDTO> getFavoritePizza(
-            Principal principal) {
-
-        OrderItemDTO favoritePizza =
-                orderService.getFavoritePizza(principal.getName());
-
-        return ResponseEntity.ok(favoritePizza);
-    }
-
-    // Récupérer l'historique du client connecté
-    @GetMapping("/my-orders")
-    public ResponseEntity<List<OrderDTO>> getMyOrders(
-            Principal principal) {
-
-        return ResponseEntity.ok(
-                orderService.getMyOrders(principal.getName())
-        );
     }
 
     // Récupérer toutes les commandes
@@ -62,6 +39,15 @@ public class OrderController {
 
         return ResponseEntity.ok(
                 orderService.getOrderForUser(id, authentication.getName(), isAdmin)
+        );
+    }
+
+    // Pizza favorite du client connecté
+    @GetMapping("/favorite")
+    public ResponseEntity<com.pizzapetes.dto.OrderItemDTO> getFavoritePizza(
+            Principal principal) {
+        return ResponseEntity.ok(
+                orderService.getFavoritePizza(principal.getName())
         );
     }
 
