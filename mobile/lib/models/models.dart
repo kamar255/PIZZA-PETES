@@ -1,4 +1,3 @@
-
 class Pizza {
   final int id;
   final String name;
@@ -129,14 +128,15 @@ class Order {
     this.items = const [],
   });
 
+  // Nombre total de pizzas dans la commande
+  int get totalQuantity => items.fold(0, (sum, item) => sum + item.quantity);
+
   factory Order.fromJson(Map<String, dynamic> json) {
     return Order(
       id: _toInt(json['id']),
       totalPrice: _toDouble(json['totalPrice']),
       status: json['status']?.toString() ?? 'PENDING',
-      orderDate: DateTime.tryParse(
-        json['orderDate']?.toString() ?? '',
-      ),
+      orderDate: DateTime.tryParse(json['orderDate']?.toString() ?? ''),
       deliveryAddress: json['deliveryAddress']?.toString(),
       orderType: json['orderType']?.toString(),
       items: (json['items'] as List? ?? [])
@@ -195,11 +195,7 @@ class OrderTopping {
   final String name;
   final double price;
 
-  OrderTopping({
-    required this.id,
-    required this.name,
-    required this.price,
-  });
+  OrderTopping({required this.id, required this.name, required this.price});
 
   factory OrderTopping.fromJson(Map<String, dynamic> json) {
     return OrderTopping(

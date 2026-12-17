@@ -4,18 +4,18 @@ import '../utils.dart';
 import '../services/api_service.dart';
 import '../models/models.dart';
 import 'order_details_screen.dart';
+
 class OrderHistoryScreen extends StatefulWidget {
   const OrderHistoryScreen({super.key});
 
   @override
-  State<OrderHistoryScreen> createState() =>
-      _OrderHistoryScreenState();
+  State<OrderHistoryScreen> createState() => _OrderHistoryScreenState();
 }
 
 class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   final ApiService _apiService = ApiService();
 
-  List<CustomerOrder> orders = [];
+  List<Order> orders = [];
 
   bool isLoading = true;
   String? errorMessage;
@@ -46,10 +46,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
       if (!mounted) return;
 
       setState(() {
-        errorMessage = e.toString().replaceFirst(
-          'Exception: ',
-          '',
-        );
+        errorMessage = e.toString().replaceFirst('Exception: ', '');
         isLoading = false;
       });
     }
@@ -133,10 +130,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
       appBar: AppBar(
         title: const Text(
           'Historique des commandes',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 19,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
         ),
         backgroundColor: AppColors.background,
 
@@ -154,13 +148,10 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   }
 
   Widget _buildBody() {
-
     // Chargement
     if (isLoading) {
       return const Center(
-        child: CircularProgressIndicator(
-          color: AppColors.primary,
-        ),
+        child: CircularProgressIndicator(color: AppColors.primary),
       );
     }
 
@@ -173,21 +164,14 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.error_outline,
-                size: 65,
-                color: AppColors.error,
-              ),
+              const Icon(Icons.error_outline, size: 65, color: AppColors.error),
 
               const SizedBox(height: 15),
 
               Text(
                 errorMessage!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 15,
-                  color: AppColors.text,
-                ),
+                style: const TextStyle(fontSize: 15, color: AppColors.text),
               ),
 
               const SizedBox(height: 20),
@@ -223,18 +207,12 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
             const Text(
               'Aucune commande pour le moment.',
-              style: TextStyle(
-                fontSize: 16,
-                color: AppColors.text,
-              ),
+              style: TextStyle(fontSize: 16, color: AppColors.text),
             ),
 
             const SizedBox(height: 15),
 
-            TextButton(
-              onPressed: loadOrders,
-              child: const Text('Actualiser'),
-            ),
+            TextButton(onPressed: loadOrders, child: const Text('Actualiser')),
           ],
         ),
       );
@@ -262,26 +240,18 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
           const Text(
             'Consultez vos anciennes commandes.',
-            style: TextStyle(
-              color: AppColors.textLight,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: AppColors.textLight, fontSize: 14),
           ),
 
           const SizedBox(height: 20),
 
-          ...orders.map(
-            (order) => _buildOrderCard(context, order),
-          ),
+          ...orders.map((order) => _buildOrderCard(context, order)),
         ],
       ),
     );
   }
 
-  Widget _buildOrderCard(
-    BuildContext context,
-    CustomerOrder order,
-  ) {
+  Widget _buildOrderCard(BuildContext context, Order order) {
     final statusColor = getStatusColor(order.status);
 
     return Card(
@@ -291,9 +261,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(
-          color: AppColors.beige,
-        ),
+        side: const BorderSide(color: AppColors.beige),
       ),
 
       child: Padding(
@@ -305,8 +273,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
           children: [
             // Numéro et statut
             Row(
-              mainAxisAlignment:
-                  MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
               children: [
                 Text(
@@ -326,11 +293,8 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                     ),
 
                     decoration: BoxDecoration(
-                      color: statusColor.withValues(
-                        alpha: 0.12,
-                      ),
-                      borderRadius:
-                          BorderRadius.circular(20),
+                      color: statusColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(20),
                     ),
 
                     child: Text(
@@ -362,10 +326,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
                 Text(
                   formatDate(order.orderDate),
-                  style: const TextStyle(
-                    color: AppColors.text,
-                    fontSize: 13,
-                  ),
+                  style: const TextStyle(color: AppColors.text, fontSize: 13),
                 ),
               ],
             ),
@@ -385,31 +346,21 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
                 Text(
                   '${order.totalQuantity} pizzas',
-                  style: const TextStyle(
-                    color: AppColors.text,
-                    fontSize: 14,
-                  ),
+                  style: const TextStyle(color: AppColors.text, fontSize: 14),
                 ),
               ],
             ),
 
-            const Divider(
-              height: 25,
-              color: AppColors.beige,
-            ),
+            const Divider(height: 25, color: AppColors.beige),
 
             // Prix total
             Row(
-              mainAxisAlignment:
-                  MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
               children: [
                 const Text(
                   'Prix total',
-                  style: TextStyle(
-                    color: AppColors.text,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: AppColors.text, fontSize: 14),
                 ),
 
                 Text(
@@ -431,25 +382,19 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
               child: TextButton.icon(
                 onPressed: () {
-                Navigator.push(context,
-                MaterialPageRoute(
-                builder: (context) => OrderDetailsScreen(
-                order: order,
-      ),
-    ),
-  );
-},
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => OrderDetailsScreen(order: order),
+                    ),
+                  );
+                },
 
-                icon: const Icon(
-                  Icons.visibility_outlined,
-                  size: 18,
-                ),
+                icon: const Icon(Icons.visibility_outlined, size: 18),
 
                 label: const Text('Voir les détails'),
 
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                ),
+                style: TextButton.styleFrom(foregroundColor: AppColors.primary),
               ),
             ),
           ],

@@ -1,16 +1,12 @@
-
 import 'package:flutter/material.dart';
 
 import '../utils.dart';
 import '../models/models.dart';
 
 class OrderDetailsScreen extends StatelessWidget {
-  final CustomerOrder order;
+  final Order order;
 
-  const OrderDetailsScreen({
-    super.key,
-    required this.order,
-  });
+  const OrderDetailsScreen({super.key, required this.order});
 
   // Traduire le statut de la commande
   String getStatusLabel(String status) {
@@ -88,10 +84,7 @@ class OrderDetailsScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text(
           'Détails de la commande',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 19,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
         ),
         backgroundColor: AppColors.background,
       ),
@@ -102,7 +95,6 @@ class OrderDetailsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             // Numéro et statut
             Container(
               width: double.infinity,
@@ -268,19 +260,11 @@ class OrderDetailsScreen extends StatelessWidget {
   }
 
   // Ligne d'information
-  Widget _infoRow(
-    IconData icon,
-    String title,
-    String value,
-  ) {
+  Widget _infoRow(IconData icon, String title, String value) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          icon,
-          color: AppColors.primary,
-          size: 21,
-        ),
+        Icon(icon, color: AppColors.primary, size: 21),
 
         const SizedBox(width: 12),
 
@@ -379,27 +363,19 @@ class OrderDetailsScreen extends StatelessWidget {
             ],
           ),
 
-          if (item.sizeName != null &&
-              item.sizeName!.trim().isNotEmpty) ...[
+          if (item.sizeName != null && item.sizeName!.trim().isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
               'Taille : ${item.sizeName}',
-              style: const TextStyle(
-                color: AppColors.text,
-                fontSize: 13,
-              ),
+              style: const TextStyle(color: AppColors.text, fontSize: 13),
             ),
           ],
 
-          if (item.doughName != null &&
-              item.doughName!.trim().isNotEmpty) ...[
+          if (item.doughName != null && item.doughName!.trim().isNotEmpty) ...[
             const SizedBox(height: 5),
             Text(
               'Pâte : ${item.doughName}',
-              style: const TextStyle(
-                color: AppColors.text,
-                fontSize: 13,
-              ),
+              style: const TextStyle(color: AppColors.text, fontSize: 13),
             ),
           ],
 
@@ -407,10 +383,7 @@ class OrderDetailsScreen extends StatelessWidget {
 
           Text(
             'Prix unitaire : ${item.unitPrice.toStringAsFixed(3)} DT',
-            style: const TextStyle(
-              color: AppColors.textLight,
-              fontSize: 12,
-            ),
+            style: const TextStyle(color: AppColors.textLight, fontSize: 12),
           ),
         ],
       ),
