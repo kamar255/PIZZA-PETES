@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -8,12 +9,13 @@ import Hero from "../../components/home/Hero";
 import MenuSection from "../../components/home/MenuSection";
 import StorySection from "../../components/home/StorySection";
 import DeliveryBanner from "../../components/home/DeliveryBanner";
+import QuickOptions from "../../components/home/QuickOptions";
 
 import pizzaService from "../../services/pizzaService";
 
 const CART_STORAGE_KEY = "pizza-petes-cart";
 
-// Lire le nombre d'articles du panier (géré dans la page Menu)
+// Lire le nombre d'articles du panier
 function readCartCount() {
   try {
     const savedCart = localStorage.getItem(CART_STORAGE_KEY);
@@ -80,7 +82,7 @@ function Home() {
     };
   }, []);
 
-  // La commande (taille, pâte, garnitures, quantité) se fait dans le menu
+  // Navigation vers le menu
   const goToMenu = () => navigate("/menu");
 
   // Catégories disponibles
@@ -105,6 +107,9 @@ function Home() {
 
       <main>
         <Hero />
+
+        {/* PP6.1 - Quick Options */}
+        <QuickOptions />
 
         <MenuSection
           loading={loading}

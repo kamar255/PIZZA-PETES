@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 
 import 'screens/menu_screen.dart';
+import 'screens/login_screen.dart';
+import 'services/auth_service.dart';
 import 'state/cart.dart';
 import 'utils.dart';
 
@@ -48,11 +50,32 @@ class AppInitializer extends StatefulWidget {
 
 class _AppInitializerState extends State<AppInitializer> {
   late final Cart _cart;
+  bool _checkingSession = true;
+  bool _authenticated = false;
 
   @override
   void initState() {
     super.initState();
     _cart = Cart();
+    _checkSession();
+  }
+
+  Future<void> _checkSession() async {
+    final token = await AuthService().getToken();
+    if (!mounted) return;
+    setState(() {
+      _authenticated = token != null && token.isNotEmpty;
+      _checkingSession = false;
+    });
+  }
+
+  void _onAuthenticated() {
+    setState(() => _authenticated = true);
+  }
+
+  void _logout() async {
+    await AuthService().logout();
+    if (mounted) setState(() => _authenticated = false);
   }
 
   @override
@@ -63,6 +86,12 @@ class _AppInitializerState extends State<AppInitializer> {
 
   @override
   Widget build(BuildContext context) {
-    return MenuScreen(cart: _cart);
+    if (_checkingSession) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (!_authenticated) {
+      return LoginScreen(onAuthenticated: _onAuthenticated);
+    }
+    return MenuScreen(cart: _cart, onLogout: _logout);
   }
 }

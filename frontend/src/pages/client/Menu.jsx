@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import Navbar from "../../components/common/Navbar";
 import Footer from "../../components/common/Footer";
@@ -16,12 +16,13 @@ import orderService from "../../services/orderService";
 
 import { useAuth } from "../../hooks/useAuth";
 
-
 import "./Menu.css";
+
 const CART_STORAGE_KEY = "pizza-petes-cart";
 
 function Menu() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { isAuthenticated } = useAuth();
 
   const [pizzas, setPizzas] = useState([]);
@@ -54,7 +55,6 @@ function Menu() {
   const [selectedDoughId, setSelectedDoughId] = useState("");
   const [selectedToppingIds, setSelectedToppingIds] = useState([]);
 
-  // Informations de commande utilisées dans le panier
   const [orderType, setOrderType] = useState("DELIVERY");
   const [deliveryAddress, setDeliveryAddress] = useState("");
 
@@ -71,6 +71,32 @@ function Menu() {
       console.error("Erreur de sauvegarde du panier :", err);
     }
   }, [cart]);
+
+  // PP6.4 : Initialiser une nouvelle commande vide
+  useEffect(() => {
+    if (!location.state?.newOrder) return;
+
+    setCart([]);
+    setCartOpen(false);
+
+    setCustomizingPizza(null);
+    setSelectedSizeId("");
+    setSelectedDoughId("");
+    setSelectedToppingIds([]);
+
+    setOrderType("DELIVERY");
+    setDeliveryAddress("");
+
+    setCheckoutError("");
+    setCheckoutSuccess("");
+    setReceiptOrder(null);
+
+    // Éviter de répéter l'initialisation
+    navigate("/menu", {
+      replace: true,
+      state: null,
+    });
+  }, [location.state, navigate]);
 
   // Chargement des pizzas
   useEffect(() => {
@@ -158,6 +184,72 @@ function Menu() {
     };
   }, []);
 
+  // PP7 : Surprise Me - choisir une pizza et ses options au hasard
+  useEffect(() => {
+    if (!location.state?.surprise) return;
+
+    if (loading || optionsLoading) return;
+
+    // Consommer la demande pour éviter de la répéter
+    navigate("/menu", {
+      replace: true,
+      state: null,
+    });
+
+    if (
+      pizzas.length === 0 ||
+      sizes.length === 0 ||
+      doughs.length === 0
+    ) {
+      setCheckoutError(
+        "Impossible de générer une pizza. Vérifie les données disponibles."
+      );
+      return;
+    }
+
+    const randomPizza =
+      pizzas[Math.floor(Math.random() * pizzas.length)];
+
+    const randomSize =
+      sizes[Math.floor(Math.random() * sizes.length)];
+
+    const randomDough =
+      doughs[Math.floor(Math.random() * doughs.length)];
+
+    const shuffledToppings = [...toppings].sort(
+      () => Math.random() - 0.5
+    );
+
+    const randomCount =
+      shuffledToppings.length === 0
+        ? 0
+        : Math.min(
+            shuffledToppings.length,
+            Math.floor(Math.random() * 3) + 1
+          );
+
+    const randomToppings = shuffledToppings
+      .slice(0, randomCount)
+      .map((topping) => Number(topping.id));
+
+    setCustomizingPizza(randomPizza);
+    setSelectedSizeId(String(randomSize.id));
+    setSelectedDoughId(String(randomDough.id));
+    setSelectedToppingIds(randomToppings);
+
+    setCheckoutError("");
+    setCheckoutSuccess("");
+  }, [
+    location.state,
+    loading,
+    optionsLoading,
+    pizzas,
+    sizes,
+    doughs,
+    toppings,
+    navigate,
+  ]);
+
   // Calcul du prix de la pizza personnalisée
   const customizationPrice = useMemo(() => {
     if (!customizingPizza) return 0;
@@ -198,7 +290,7 @@ function Menu() {
     selectedToppingIds,
   ]);
 
-  // Ouvrir la personnalisation depuis une carte pizza
+  // Ouvrir la personnalisation
   const openCustomizer = (pizza) => {
     setCheckoutError("");
     setCheckoutSuccess("");
@@ -280,8 +372,6 @@ function Menu() {
     closeCustomizer();
     setCheckoutError("");
     setCheckoutSuccess("");
-
-    // Le panier reste fermé : le client l'ouvre avec le bouton Navbar.
   };
 
   const increaseQuantity = (id) => {
@@ -312,7 +402,7 @@ function Menu() {
     );
   };
 
-  // Création de la commande avec les informations du panier
+  // Création de la commande
   const handleCheckout = async () => {
     setCheckoutError("");
     setCheckoutSuccess("");
@@ -452,7 +542,6 @@ function Menu() {
         )}
 
         <section className="menu-page-content">
-          {/* FILTRES PAR CATÉGORIE */}
           <div className="category-bar">
             <div className="categories">
               {categories.map((category) => (
@@ -476,7 +565,6 @@ function Menu() {
             </span>
           </div>
 
-          {/* LISTE DES PIZZAS */}
           {loading ? (
             <p>Chargement des pizzas...</p>
           ) : error ? (
