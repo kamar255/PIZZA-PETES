@@ -17,6 +17,13 @@ function QuickOptions() {
     });
   };
 
+  // PP6.2 : Recommander la dernière commande passée
+  const handleReorder = () => {
+    navigate("/menu", {
+      state: { reorder: true }
+    });
+  };
+
   return (
     <section className="quick-options">
 
@@ -105,6 +112,38 @@ function QuickOptions() {
               <span>→</span>
             </button>
 
+          </div>
+        </div>
+
+        {/* Troisième carte : Re-order my fave */}
+        <div className="quick-option-card">
+          <div className="quick-option-image">
+            <img
+              src="https://images.unsplash.com/photo-1579751626657-72bc17010498?w=900"
+              alt="Pizza préférée à recommander"
+            />
+
+            <span className="image-tag reorder-tag">
+              VOTRE FAVORITE
+            </span>
+          </div>
+
+          <div className="quick-option-content">
+            <h3>Re-order my fave</h3>
+
+            <p>
+              Retrouvez votre dernière commande et commandez-la
+              à nouveau en un seul clic.
+            </p>
+
+            <button
+              className="quick-option-btn reorder-btn"
+              onClick={handleReorder}
+              type="button"
+            >
+              Recommander ma pizza
+              <span>→</span>
+            </button>
           </div>
         </div>
 

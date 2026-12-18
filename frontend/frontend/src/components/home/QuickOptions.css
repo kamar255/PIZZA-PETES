@@ -160,3 +160,17 @@
     padding: 22px;
   }
 }
+
+
+/* PP6.2 - Bouton Re-order my fave */
+.reorder-tag {
+  color: #47734b;
+}
+
+.reorder-btn {
+  background: #47734b;
+}
+
+.reorder-btn:hover {
+  background: #345638;
+}

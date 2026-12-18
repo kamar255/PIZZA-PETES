@@ -19,6 +19,7 @@ import { useAuth } from "../../hooks/useAuth";
 import "./Menu.css";
 
 const CART_STORAGE_KEY = "pizza-petes-cart";
+const LAST_ORDER_STORAGE_KEY = "pizza-petes-last-order";
 
 function Menu() {
   const navigate = useNavigate();
@@ -183,6 +184,79 @@ function Menu() {
       isMounted = false;
     };
   }, []);
+
+  // PP6.2 : Recharger la dernière commande passée
+  useEffect(() => {
+    if (!location.state?.reorder || loading || optionsLoading) return;
+
+    // Consommer la demande pour éviter de la répéter au prochain rendu.
+    navigate("/menu", {
+      replace: true,
+      state: null,
+    });
+
+    try {
+      const savedOrder = localStorage.getItem(LAST_ORDER_STORAGE_KEY);
+      const previousItems = savedOrder ? JSON.parse(savedOrder) : [];
+
+      if (!Array.isArray(previousItems) || previousItems.length === 0) {
+        setCheckoutError(
+          "Aucune commande précédente trouvée. Passez d'abord une commande."
+        );
+        return;
+      }
+
+      // Vérifier que les pizzas et leurs options existent toujours.
+      const validItems = previousItems.filter((item) => {
+        const pizzaExists = pizzas.some(
+          (pizza) => String(pizza.id) === String(item.pizzaId)
+        );
+        const sizeExists = sizes.some(
+          (size) => String(size.id) === String(item.sizeId)
+        );
+        const doughExists = doughs.some(
+          (dough) => String(dough.id) === String(item.doughId)
+        );
+        const toppingsExist =
+          Array.isArray(item.toppingIds) &&
+          item.toppingIds.every((id) =>
+            toppings.some((topping) => String(topping.id) === String(id))
+          );
+
+        return pizzaExists && sizeExists && doughExists && toppingsExist;
+      });
+
+      if (validItems.length === 0) {
+        setCheckoutError(
+          "Votre ancienne commande contient des options qui ne sont plus disponibles."
+        );
+        return;
+      }
+
+      const itemsToReorder = validItems.map((item) => ({
+        ...item,
+        id: `reorder-${Date.now()}-${Math.random()}`,
+        quantity: Number(item.quantity) > 0 ? Number(item.quantity) : 1,
+      }));
+
+      setCart(itemsToReorder);
+      setCartOpen(true);
+      setCheckoutError("");
+      setCheckoutSuccess("");
+    } catch (err) {
+      console.error("Erreur lors de la récupération de la dernière commande :", err);
+      setCheckoutError("Impossible de récupérer votre dernière commande.");
+    }
+  }, [
+    location.state,
+    loading,
+    optionsLoading,
+    navigate,
+    pizzas,
+    sizes,
+    doughs,
+    toppings,
+  ]);
 
   // PP7 : Surprise Me - choisir une pizza et ses options au hasard
   useEffect(() => {
@@ -464,6 +538,20 @@ function Menu() {
       const createdOrder = await orderService.createOrder(orderData);
 
       setReceiptOrder(createdOrder);
+
+      // Conserver les articles de la commande réussie pour "Re-order my fave".
+      try {
+        localStorage.setItem(
+          LAST_ORDER_STORAGE_KEY,
+          JSON.stringify(cart)
+        );
+      } catch (storageError) {
+        console.error(
+          "Impossible de sauvegarder la dernière commande :",
+          storageError
+        );
+      }
+
       setCart([]);
       setCartOpen(false);
       setDeliveryAddress("");
