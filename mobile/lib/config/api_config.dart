@@ -1,7 +1,7 @@
 
 class ApiConfig {
   // Android Emulator : localhost de ton ordinateur
-  static const String baseUrl = 'http://10.0.2.2:8080/api';
+  static const String baseUrl = 'http://10.0.2.2:8081/api';
 
   // Routes API
   static const String pizzas = '/pizzas';
@@ -17,7 +17,7 @@ class ApiConfig {
   static const String availableToppings = '/toppings/available';
 
   static const String orders = '/orders';
-  static const String myOrders = '/orders/my-orders';
+  static const String myOrders = '/orders/user';
 
   static const String login = '/auth/login';
   static const String register = '/register';

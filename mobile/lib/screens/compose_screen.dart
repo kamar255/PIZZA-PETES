@@ -308,7 +308,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
               label: const Text('Ajouter au panier'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: const Color.fromARGB(255, 255, 255, 255),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 18,
                   vertical: 14,

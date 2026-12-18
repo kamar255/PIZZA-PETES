@@ -119,4 +119,50 @@ class ApiService {
 
     return {'data': decoded};
   }
+
+ 
+  // Récupérer l'historique des commandes d'un utilisateur
+  Future<List<Order>> getMyOrders({
+    required String token,
+    required int userId,
+  }) async {
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}${ApiConfig.myOrders}/$userId',
+    );
+
+    final response = await http.get(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception(
+        'Erreur récupération commandes (${response.statusCode}) : ${response.body}',
+      );
+    }
+
+    final decoded = jsonDecode(response.body);
+
+    List<dynamic> data;
+
+    if (decoded is List) {
+      data = decoded;
+    } else if (decoded is Map<String, dynamic> &&
+        decoded['content'] is List) {
+      data = decoded['content'];
+    } else if (decoded is Map<String, dynamic> &&
+        decoded['data'] is List) {
+      data = decoded['data'];
+    } else {
+      throw Exception('Format de réponse des commandes invalide.');
+    }
+
+    return data
+        .map((item) => Order.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
 }
