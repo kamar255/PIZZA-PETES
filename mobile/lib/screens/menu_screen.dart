@@ -13,10 +13,12 @@ import 'orders_screen.dart';
 
 class MenuScreen extends StatefulWidget {
   final Cart cart;
+  final VoidCallback onLogout;
 
   const MenuScreen({
     super.key,
     required this.cart,
+    required this.onLogout,
   });
 
   @override
@@ -151,6 +153,11 @@ class _MenuScreenState extends State<MenuScreen> {
           CartButton(
             cart: widget.cart,
             onPressed: _openCart,
+          ),
+          IconButton(
+            tooltip: 'Se déconnecter',
+            onPressed: onLogout,
+            icon: const Icon(Icons.logout, color: AppColors.primary),
           ),
           const SizedBox(width: 10),
         ],
