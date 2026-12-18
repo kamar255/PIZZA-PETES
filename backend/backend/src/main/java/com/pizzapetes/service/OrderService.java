@@ -335,6 +335,7 @@ public class OrderService {
 
         for (User admin : admins) {
 
+
             Notification notification = new Notification();
 
             notification.setUser(admin);
