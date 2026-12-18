@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -50,13 +49,8 @@ class ApiService {
 
     final response = await http.post(
       url,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'email': email,
-        'password': password,
-      }),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'email': email, 'password': password}),
     );
 
     if (response.statusCode != 200) {
@@ -77,8 +71,8 @@ class ApiService {
       // Sauvegarder le token et les informations utilisateur
       final prefs = await SharedPreferences.getInstance();
 
-      await prefs.setString('token', decoded['token']);
-      await prefs.setString('user', jsonEncode(decoded['user']));
+      await prefs.setString('auth_token', decoded['token']);
+      await prefs.setString('auth_user', jsonEncode(decoded['user']));
 
       return decoded;
     }
@@ -89,13 +83,13 @@ class ApiService {
   // Récupérer le token sauvegardé
   Future<String?> getToken() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('token');
+    return prefs.getString('auth_token');
   }
 
   // Récupérer l'utilisateur connecté
   Future<Map<String, dynamic>?> getCurrentUser() async {
     final prefs = await SharedPreferences.getInstance();
-    final user = prefs.getString('user');
+    final user = prefs.getString('auth_user');
 
     if (user == null) {
       return null;
@@ -114,44 +108,36 @@ class ApiService {
   Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
 
-    await prefs.remove('token');
-    await prefs.remove('user');
+    await prefs.remove('auth_token');
+    await prefs.remove('auth_user');
   }
 
   // Récupérer les pizzas disponibles
   Future<List<Pizza>> getPizzas() async {
     final data = await _getList(ApiConfig.availablePizzas);
 
-    return data
-        .map((item) => Pizza.fromJson(item))
-        .toList();
+    return data.map((item) => Pizza.fromJson(item)).toList();
   }
 
   // Récupérer les tailles disponibles
   Future<List<PizzaSize>> getSizes() async {
     final data = await _getList(ApiConfig.availableSizes);
 
-    return data
-        .map((item) => PizzaSize.fromJson(item))
-        .toList();
+    return data.map((item) => PizzaSize.fromJson(item)).toList();
   }
 
   // Récupérer les pâtes disponibles
   Future<List<Dough>> getDoughs() async {
     final data = await _getList(ApiConfig.availableDoughs);
 
-    return data
-        .map((item) => Dough.fromJson(item))
-        .toList();
+    return data.map((item) => Dough.fromJson(item)).toList();
   }
 
   // Récupérer les garnitures disponibles
   Future<List<Topping>> getToppings() async {
     final data = await _getList(ApiConfig.availableToppings);
 
-    return data
-        .map((item) => Topping.fromJson(item))
-        .toList();
+    return data.map((item) => Topping.fromJson(item)).toList();
   }
 
   // Récupérer la pizza favorite du client connecté
@@ -162,9 +148,7 @@ class ApiService {
       throw Exception('Veuillez vous connecter.');
     }
 
-    final url = Uri.parse(
-      '${ApiConfig.baseUrl}${ApiConfig.favoritePizza}',
-    );
+    final url = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.favoritePizza}');
 
     final response = await http.get(
       url,
@@ -198,9 +182,7 @@ class ApiService {
       throw Exception('Veuillez vous connecter.');
     }
 
-    final url = Uri.parse(
-      '${ApiConfig.baseUrl}${ApiConfig.myOrders}',
-    );
+    final url = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.myOrders}');
 
     final response = await http.get(
       url,
@@ -221,9 +203,7 @@ class ApiService {
 
     if (decoded is List) {
       return decoded
-          .map((item) => Order.fromJson(
-                Map<String, dynamic>.from(item),
-              ))
+          .map((item) => Order.fromJson(Map<String, dynamic>.from(item)))
           .toList();
     }
 
@@ -232,9 +212,7 @@ class ApiService {
 
       if (data is List) {
         return data
-            .map((item) => Order.fromJson(
-                  Map<String, dynamic>.from(item),
-                ))
+            .map((item) => Order.fromJson(Map<String, dynamic>.from(item)))
             .toList();
       }
     }
@@ -264,8 +242,7 @@ class ApiService {
       }),
     );
 
-    if (response.statusCode != 200 &&
-        response.statusCode != 201) {
+    if (response.statusCode != 200 && response.statusCode != 201) {
       throw Exception(
         'Erreur lors de la commande (${response.statusCode}) : ${response.body}',
       );

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/models.dart';
@@ -15,11 +14,7 @@ class MenuScreen extends StatefulWidget {
   final Cart cart;
   final VoidCallback onLogout;
 
-  const MenuScreen({
-    super.key,
-    required this.cart,
-    required this.onLogout,
-  });
+  const MenuScreen({super.key, required this.cart, required this.onLogout});
 
   @override
   State<MenuScreen> createState() => _MenuScreenState();
@@ -47,28 +42,20 @@ class _MenuScreenState extends State<MenuScreen> {
       return null;
     }
 
-    if (imagePath.startsWith('http://') ||
-        imagePath.startsWith('https://')) {
+    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
       return imagePath;
     }
 
-    final path = imagePath.startsWith('/')
-        ? imagePath
-        : '/$imagePath';
+    final path = imagePath.startsWith('/') ? imagePath : '/$imagePath';
 
-    return Uri.parse('http://10.0.2.2:5173')
-        .resolve(path)
-        .toString();
+    return Uri.parse('http://10.0.2.2:5173').resolve(path).toString();
   }
 
   void _openCompose(Pizza pizza) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ComposeScreen(
-          pizza: pizza,
-          cart: widget.cart,
-        ),
+        builder: (context) => ComposeScreen(pizza: pizza, cart: widget.cart),
       ),
     );
   }
@@ -76,11 +63,7 @@ class _MenuScreenState extends State<MenuScreen> {
   void _openCart() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => CartScreen(
-          cart: widget.cart,
-        ),
-      ),
+      MaterialPageRoute(builder: (context) => CartScreen(cart: widget.cart)),
     );
   }
 
@@ -88,9 +71,7 @@ class _MenuScreenState extends State<MenuScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const FavoritesScreen(
-          favoritePizzas: [],
-        ),
+        builder: (context) => const FavoritesScreen(favoritePizzas: []),
       ),
     );
   }
@@ -98,9 +79,7 @@ class _MenuScreenState extends State<MenuScreen> {
   void _openOrders() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const OrdersScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const OrdersScreen()),
     );
   }
 
@@ -129,10 +108,7 @@ class _MenuScreenState extends State<MenuScreen> {
                 backgroundColor: AppColors.cream,
                 foregroundColor: AppColors.primary,
               ),
-              icon: const Icon(
-                Icons.favorite,
-                size: 26,
-              ),
+              icon: const Icon(Icons.favorite, size: 26),
             ),
           ),
           Padding(
@@ -144,19 +120,13 @@ class _MenuScreenState extends State<MenuScreen> {
                 backgroundColor: AppColors.cream,
                 foregroundColor: AppColors.primary,
               ),
-              icon: const Icon(
-                Icons.receipt_long,
-                size: 26,
-              ),
+              icon: const Icon(Icons.receipt_long, size: 26),
             ),
           ),
-          CartButton(
-            cart: widget.cart,
-            onPressed: _openCart,
-          ),
+          CartButton(cart: widget.cart, onPressed: _openCart),
           IconButton(
             tooltip: 'Se déconnecter',
-            onPressed: onLogout,
+            onPressed: widget.onLogout,
             icon: const Icon(Icons.logout, color: AppColors.primary),
           ),
           const SizedBox(width: 10),
@@ -172,9 +142,7 @@ class _MenuScreenState extends State<MenuScreen> {
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.primary,
-                ),
+                child: CircularProgressIndicator(color: AppColors.primary),
               );
             }
 
@@ -191,10 +159,7 @@ class _MenuScreenState extends State<MenuScreen> {
                   const Center(
                     child: Text(
                       'Impossible de charger les pizzas.',
-                      style: TextStyle(
-                        color: AppColors.dark,
-                        fontSize: 16,
-                      ),
+                      style: TextStyle(color: AppColors.dark, fontSize: 16),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -212,9 +177,7 @@ class _MenuScreenState extends State<MenuScreen> {
 
             if (pizzas.isEmpty) {
               return const Center(
-                child: Text(
-                  'Aucune pizza disponible pour le moment.',
-                ),
+                child: Text('Aucune pizza disponible pour le moment.'),
               );
             }
 
@@ -238,10 +201,7 @@ class _MenuScreenState extends State<MenuScreen> {
                       SizedBox(height: 8),
                       Text(
                         'Découvrez nos pizzas et composez votre préférée.',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                        ),
+                        style: TextStyle(color: Colors.white, fontSize: 14),
                       ),
                     ],
                   ),
@@ -308,10 +268,7 @@ class _MenuScreenState extends State<MenuScreen> {
                 const SizedBox(height: 7),
                 Text(
                   pizza.description,
-                  style: const TextStyle(
-                    color: AppColors.text,
-                    fontSize: 13,
-                  ),
+                  style: const TextStyle(color: AppColors.text, fontSize: 13),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -349,11 +306,7 @@ class _MenuScreenState extends State<MenuScreen> {
       height: 180,
       width: double.infinity,
       color: AppColors.cream,
-      child: const Icon(
-        Icons.local_pizza,
-        size: 65,
-        color: AppColors.primary,
-      ),
+      child: const Icon(Icons.local_pizza, size: 65, color: AppColors.primary),
     );
   }
 }
