@@ -34,12 +34,12 @@
   align-items: stretch;
   gap: 30px;
   flex-wrap: wrap;
-  max-width: 1050px;
+  max-width: 1350px;
   margin: auto;
 }
 
 .quick-option-card {
-  width: 440px;
+  width: 400px;
   max-width: 100%;
   background: #fff;
   border-radius: 16px;
@@ -159,4 +159,36 @@
   .quick-option-content {
     padding: 22px;
   }
+}
+
+.quick-option-message {
+  color: #c0392b;
+  font-size: 13px;
+  margin-top: 10px;
+}
+.favorite-picker {
+  margin-top: 14px;
+  border-top: 1px solid #eee4dc;
+  padding-top: 12px;
+}
+
+.favorite-picker h4 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #29211e;
+}
+
+.favorite-picker-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed #eee4dc;
+  font-size: 13px;
+}
+
+.favorite-picker-item p {
+  margin: 4px 0 0;
+  color: #817873;
 }

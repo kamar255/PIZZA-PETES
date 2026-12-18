@@ -17,6 +17,7 @@ public class OrderDTO {
     private LocalDateTime orderDate;
     private String deliveryAddress;
     private String orderType;
+    private boolean favorite;
     private List<OrderItemDTO> items = new ArrayList<>();
 
     public OrderDTO() {
@@ -94,6 +95,14 @@ public class OrderDTO {
 
     public void setOrderType(String orderType) {
         this.orderType = orderType;
+    }
+
+    public boolean isFavorite() {
+        return favorite;
+    }
+
+    public void setFavorite(boolean favorite) {
+        this.favorite = favorite;
     }
 
     public List<OrderItemDTO> getItems() {

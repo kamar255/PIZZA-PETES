@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useState,
@@ -7,6 +6,10 @@ import {
 import authService from "../services/authService";
 
 const AuthContext = createContext(null);
+
+// Le panier est stocké dans le navigateur : on le vide quand on change de compte
+const CART_KEY = "pizza-petes-cart";
+const CART_OWNER_KEY = "pizza-petes-cart-owner";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
@@ -24,6 +27,20 @@ export function AuthProvider({ children }) {
     const currentUser =
       response.user || authService.getCurrentUser();
 
+    // Nouveau compte (différent du précédent) : panier vide
+    try {
+      const ownerId = String(currentUser?.id ?? currentUser?.email ?? "");
+      const previousOwner = localStorage.getItem(CART_OWNER_KEY);
+
+      if (previousOwner && previousOwner !== ownerId) {
+        localStorage.removeItem(CART_KEY);
+      }
+
+      localStorage.setItem(CART_OWNER_KEY, ownerId);
+    } catch {
+      // stockage indisponible : on ignore
+    }
+
     setUser(currentUser);
 
     return response;
@@ -32,6 +49,15 @@ export function AuthProvider({ children }) {
   // Déconnexion
   const logout = () => {
     authService.logout();
+
+    // Vider le panier à la déconnexion
+    try {
+      localStorage.removeItem(CART_KEY);
+      localStorage.removeItem(CART_OWNER_KEY);
+    } catch {
+      // stockage indisponible : on ignore
+    }
+
     setUser(null);
   };
 

@@ -415,11 +415,58 @@ public class OrderService {
     // Récupérer les commandes prêtes pour livraison
     public List<OrderDTO> getReadyDeliveryOrders() {
 
+        // Commandes prêtes + commandes déjà en cours de livraison,
+        // afin que le livreur puisse toujours cliquer sur « Livrée »
+        List<CustomerOrder> orders = new ArrayList<>();
+
+        orders.addAll(
+                orderRepository.findByOrderTypeIgnoreCaseAndStatus(
+                        "DELIVERY", OrderStatus.READY)
+        );
+        orders.addAll(
+                orderRepository.findByOrderTypeIgnoreCaseAndStatus(
+                        "DELIVERY", OrderStatus.OUT_FOR_DELIVERY)
+        );
+
+        return orders.stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
+
+    // AJOUTER / RETIRER UNE COMMANDE DES FAVORIS (propriétaire uniquement)
+    public OrderDTO toggleFavorite(Long id, String email) {
+
+        CustomerOrder order = orderRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Commande introuvable"
+                ));
+
+        if (order.getUser() == null
+                || order.getUser().getEmail() == null
+                || !order.getUser().getEmail().equalsIgnoreCase(email)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Accès refusé à cette commande"
+            );
+        }
+
+        order.setFavorite(!order.isFavorite());
+
+        return convertToDTO(orderRepository.save(order));
+    }
+
+    // COMMANDES FAVORITES DU CLIENT CONNECTE
+    public List<OrderDTO> getFavoriteOrders(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Utilisateur introuvable"
+                ));
+
         return orderRepository
-                .findByOrderTypeIgnoreCaseAndStatus(
-                        "DELIVERY",
-                        OrderStatus.READY
-                )
+                .findByUserIdAndFavoriteTrueOrderByOrderDateDesc(user.getId())
                 .stream()
                 .map(this::convertToDTO)
                 .toList();
@@ -612,6 +659,8 @@ public class OrderService {
                 order.getDeliveryAddress(),
                 order.getOrderType()
         );
+
+        dto.setFavorite(order.isFavorite());
 
         List<OrderItemDTO> itemDTOs = new ArrayList<>();
 

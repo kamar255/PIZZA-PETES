@@ -19,6 +19,18 @@ const orderService = {
     return response.data;
   },
 
+  // Récupérer les commandes favorites du client connecté
+  getFavoriteOrders: async () => {
+    const response = await api.get("/orders/favorites");
+    return response.data;
+  },
+
+  // Ajouter / retirer une commande des favoris
+  toggleFavorite: async (id) => {
+    const response = await api.patch(`/orders/${id}/favorite`);
+    return response.data;
+  },
+
   // Récupérer la pizza favorite du client
   getFavoritePizza: async () => {
     const response = await api.get("/orders/favorite");

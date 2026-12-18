@@ -18,6 +18,7 @@ import Footer from "../../components/common/Footer";
 import Button from "../../components/common/Button";
 
 import orderService from "../../services/orderService";
+import { addOrderItemsToCart } from "../../utils/cart";
 import ClientNotificationBell from "../../components/notification/ClientNotificationBell";
 
 import "./Profile.css";
@@ -57,6 +58,18 @@ function Profile() {
       );
     } finally {
       setFavoriteLoading(false);
+    }
+  };
+
+  // PP8.6 : ajouter la pizza favorite au panier
+  const handleAddFavoriteToCart = () => {
+    if (!favoritePizza) return;
+
+    try {
+      addOrderItemsToCart([favoritePizza], true);
+      navigate("/menu");
+    } catch {
+      setFavoriteError("Impossible d'ajouter la pizza au panier.");
     }
   };
 
@@ -234,6 +247,10 @@ function Profile() {
               <p>
                 Prix : {favoritePizza.unitPrice} DT
               </p>
+
+              <Button type="button" onClick={handleAddFavoriteToCart}>
+                Ajouter au panier
+              </Button>
 
             </div>
           )}

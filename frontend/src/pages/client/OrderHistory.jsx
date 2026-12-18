@@ -8,6 +8,7 @@ import Footer from "../../components/common/Footer";
 
 import orderService from "../../services/orderService";
 import favoriteOrderService from "../../services/favoriteOrderService";
+import { addOrderItemsToCart } from "../../utils/cart";
 
 import "../../styles/order-page.css";
 import "./OrderHistory.css";
@@ -36,7 +37,6 @@ function OrderHistory() {
     const navigate = useNavigate();
 
     const [orders, setOrders] = useState([]);
-    const [favorites, setFavorites] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -49,7 +49,6 @@ function OrderHistory() {
             const data = await orderService.getMyOrders();
 
             setOrders(Array.isArray(data) ? data : []);
-            setFavorites(favoriteOrderService.getFavorites());
 
         } catch (err) {
             setError(
@@ -72,7 +71,6 @@ function OrderHistory() {
 
                 if (active) {
                     setOrders(Array.isArray(data) ? data : []);
-                    setFavorites(favoriteOrderService.getFavorites());
                     setError("");
                 }
             } catch (err) {
@@ -96,15 +94,41 @@ function OrderHistory() {
     }, []);
 
     // Ajouter ou retirer une commande des favoris
-    const toggleFavorite = (order) => {
+    const toggleFavorite = async (order) => {
         try {
-            const updated = favoriteOrderService.isFavorite(order.id)
-                ? favoriteOrderService.remove(order.id)
-                : favoriteOrderService.add(order);
+            const updated = await favoriteOrderService.toggle(order.id);
 
-            setFavorites(updated);
+            setOrders(prev =>
+                prev.map(o =>
+                    o.id === order.id
+                        ? { ...o, favorite: updated.favorite }
+                        : o
+                )
+            );
         } catch (err) {
-            setError(err.message);
+            setError(
+                err.response?.data?.message ||
+                err.message ||
+                "Impossible de modifier les favoris."
+            );
+        }
+    };
+
+    // PP8.5 : recommander tous les articles d'une commande de l'historique
+    const handleReorderOrder = (order) => {
+        try {
+            const items = order.items || order.orderItems || [];
+
+            if (items.length === 0) {
+                alert("Cette commande ne contient aucun article.");
+                return;
+            }
+
+            addOrderItemsToCart(items);
+            navigate("/menu");
+        } catch (err) {
+            console.error("ERREUR RE-ORDER :", err);
+            alert("Impossible de recommander cette commande.");
         }
     };
 
@@ -305,9 +329,7 @@ function OrderHistory() {
                         ) : (
                             <div className="order-list">
                                 {orders.map(order => {
-                                    const fav = favorites.some(
-                                        item => String(item.id) === String(order.id)
-                                    );
+                                    const fav = Boolean(order.favorite);
 
                                     return (
                                         <article
@@ -348,6 +370,14 @@ function OrderHistory() {
                                                 >
                                                     Voir les détails
                                                 </Link>
+
+                                                <button
+                                                    className="order-button"
+                                                    onClick={() => handleReorderOrder(order)}
+                                                >
+                                                    <RefreshCw size={16} />
+                                                    Re-order
+                                                </button>
 
                                                 <button
                                                     className={`order-button ${fav

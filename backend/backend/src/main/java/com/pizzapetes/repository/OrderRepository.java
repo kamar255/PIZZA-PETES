@@ -21,6 +21,9 @@ public interface OrderRepository extends JpaRepository<CustomerOrder, Long> {
     // Récupérer toutes les commandes par date décroissante
     List<CustomerOrder> findAllByOrderByOrderDateDesc();
 
+    // Commandes favorites d'un client
+    List<CustomerOrder> findByUserIdAndFavoriteTrueOrderByOrderDateDesc(Long userId);
+
     // PP16.4 - PP16.5
     // Récupérer les commandes de livraison prêtes
     List<CustomerOrder> findByOrderTypeIgnoreCaseAndStatus(

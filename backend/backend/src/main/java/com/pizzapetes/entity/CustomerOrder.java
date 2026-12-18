@@ -35,6 +35,10 @@ public class CustomerOrder {
 
     private String orderType;
 
+    // Commande marquée comme favorite par le client
+    @Column(name = "favorite", columnDefinition = "boolean default false")
+    private Boolean favorite = false;
+
     @OneToMany(
             mappedBy = "order",
             cascade = CascadeType.ALL,
@@ -118,6 +122,14 @@ public class CustomerOrder {
 
     public void setOrderType(String orderType) {
         this.orderType = orderType;
+    }
+
+    public boolean isFavorite() {
+        return Boolean.TRUE.equals(favorite);
+    }
+
+    public void setFavorite(boolean favorite) {
+        this.favorite = favorite;
     }
 
     public List<OrderItem> getItems() {

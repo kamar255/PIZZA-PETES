@@ -1,6 +1,6 @@
-
 import 'package:flutter/material.dart';
 
+import '../services/api_service.dart';
 import '../state/cart.dart';
 import '../utils.dart';
 
@@ -17,9 +17,11 @@ class CartScreen extends StatefulWidget {
 }
 
 class _CartScreenState extends State<CartScreen> {
+  final ApiService _apiService = ApiService();
+  bool _submitting = false;
   String _orderType = 'DELIVERY';
   final TextEditingController _addressController =
-      TextEditingController();
+  TextEditingController();
 
   @override
   void dispose() {
@@ -77,7 +79,7 @@ class _CartScreenState extends State<CartScreen> {
 
               ...List.generate(
                 widget.cart.items.length,
-                (index) => _buildCartItem(index),
+                    (index) => _buildCartItem(index),
               ),
 
               const SizedBox(height: 20),
@@ -89,7 +91,7 @@ class _CartScreenState extends State<CartScreen> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _validateOrder,
+                  onPressed: _submitting ? null : _validateOrder,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
@@ -273,10 +275,12 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  void _validateOrder() {
+  Future<void> _validateOrder() async {
+    final messenger = ScaffoldMessenger.of(context);
+
     if (_orderType == 'DELIVERY' &&
         _addressController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         const SnackBar(
           content: Text('Veuillez saisir votre adresse de livraison.'),
         ),
@@ -284,14 +288,58 @@ class _CartScreenState extends State<CartScreen> {
       return;
     }
 
-    // La connexion et l'envoi de la commande au backend
-    // seront ajoutés dans l'étape d'authentification.
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Panier prêt. La connexion sera nécessaire pour commander.',
+    setState(() => _submitting = true);
+
+    try {
+      final token = await _apiService.getToken();
+
+      if (token == null || token.isEmpty) {
+        throw Exception('Veuillez vous connecter pour commander.');
+      }
+
+      final items = widget.cart.items.map((item) {
+        return {
+          'pizzaId': item.pizza.id,
+          'sizeId': item.size.id,
+          'doughId': item.dough.id,
+          'toppingIds': item.toppings.map((t) => t.id).toList(),
+          'quantity': item.quantity,
+        };
+      }).toList();
+
+      final created = await _apiService.createOrder(
+        token: token,
+        orderType: _orderType,
+        deliveryAddress: _orderType == 'DELIVERY'
+            ? _addressController.text.trim()
+            : null,
+        items: items,
+      );
+
+      widget.cart.clear();
+
+      final orderId = created['id'];
+
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            orderId != null
+                ? 'Commande n°$orderId enregistrée avec succès !'
+                : 'Commande enregistrée avec succès !',
+          ),
         ),
-      ),
-    );
+      );
+
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 }

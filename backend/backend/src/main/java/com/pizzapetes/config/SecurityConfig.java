@@ -141,6 +141,18 @@ public class SecurityConfig {
                                 "/api/orders/my-orders"
                         ).hasRole("CLIENT")
 
+                        // Commandes favorites : CLIENT
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/orders/favorites"
+                        ).hasRole("CLIENT")
+
+                        // Marquer / retirer une commande favorite : CLIENT
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/orders/*/favorite"
+                        ).hasRole("CLIENT")
+
                         // Détail d'une commande : utilisateur connecté
                         // (le service vérifie que c'est bien sa commande)
                         .requestMatchers(

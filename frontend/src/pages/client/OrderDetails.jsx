@@ -53,8 +53,50 @@ function OrderDetails() {
                 ) : order ? (
                     <section className="order-detail-card">
                         <h1>Commande #{order.id}</h1>
+
+                        <p>
+                            Date :{" "}
+                            {order.orderDate
+                                ? new Date(order.orderDate).toLocaleString("fr-TN")
+                                : "Inconnue"}
+                        </p>
                         <p>Statut : {order.status}</p>
-                        <p>Total : {order.totalPrice} DT</p>
+                        <p>
+                            Mode :{" "}
+                            {order.orderType === "DELIVERY" ? "Livraison" : "À emporter"}
+                        </p>
+                        {order.deliveryAddress && (
+                            <p>Adresse : {order.deliveryAddress}</p>
+                        )}
+
+                        <h2>Articles</h2>
+                        {(order.items || []).map((item, index) => (
+                            <div key={index} className="order-item-line">
+                                <strong>
+                                    {item.quantity} × {item.pizzaName}
+                                </strong>
+                                <p>
+                                    Taille : {item.sizeName} | Pâte : {item.doughName}
+                                </p>
+                                {item.toppings?.length > 0 && (
+                                    <p>
+                                        Garnitures :{" "}
+                                        {item.toppings.map(t => t.name).join(", ")}
+                                    </p>
+                                )}
+                                <p>
+                                    Prix unitaire : {Number(item.unitPrice ?? 0).toFixed(2)} DT
+                                    {" — "}
+                                    Sous-total :{" "}
+                                    {Number(
+                                        item.subtotal ??
+                                        Number(item.unitPrice ?? 0) * Number(item.quantity ?? 1)
+                                    ).toFixed(2)} DT
+                                </p>
+                            </div>
+                        ))}
+
+                        <h3>Total : {Number(order.totalPrice ?? 0).toFixed(2)} DT</h3>
                     </section>
                 ) : null}
             </main>

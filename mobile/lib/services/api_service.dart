@@ -49,8 +49,13 @@ class ApiService {
 
     final response = await http.post(
       url,
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'email': email, 'password': password}),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        'email': email,
+        'password': password,
+      }),
     );
 
     if (response.statusCode != 200) {
@@ -83,6 +88,7 @@ class ApiService {
   // Récupérer le token sauvegardé
   Future<String?> getToken() async {
     final prefs = await SharedPreferences.getInstance();
+    // Même clé que AuthService (utilisée à la connexion)
     return prefs.getString('auth_token');
   }
 
@@ -116,28 +122,36 @@ class ApiService {
   Future<List<Pizza>> getPizzas() async {
     final data = await _getList(ApiConfig.availablePizzas);
 
-    return data.map((item) => Pizza.fromJson(item)).toList();
+    return data
+        .map((item) => Pizza.fromJson(item))
+        .toList();
   }
 
   // Récupérer les tailles disponibles
   Future<List<PizzaSize>> getSizes() async {
     final data = await _getList(ApiConfig.availableSizes);
 
-    return data.map((item) => PizzaSize.fromJson(item)).toList();
+    return data
+        .map((item) => PizzaSize.fromJson(item))
+        .toList();
   }
 
   // Récupérer les pâtes disponibles
   Future<List<Dough>> getDoughs() async {
     final data = await _getList(ApiConfig.availableDoughs);
 
-    return data.map((item) => Dough.fromJson(item)).toList();
+    return data
+        .map((item) => Dough.fromJson(item))
+        .toList();
   }
 
   // Récupérer les garnitures disponibles
   Future<List<Topping>> getToppings() async {
     final data = await _getList(ApiConfig.availableToppings);
 
-    return data.map((item) => Topping.fromJson(item)).toList();
+    return data
+        .map((item) => Topping.fromJson(item))
+        .toList();
   }
 
   // Récupérer la pizza favorite du client connecté
@@ -148,7 +162,9 @@ class ApiService {
       throw Exception('Veuillez vous connecter.');
     }
 
-    final url = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.favoritePizza}');
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}${ApiConfig.favoritePizza}',
+    );
 
     final response = await http.get(
       url,
@@ -161,7 +177,7 @@ class ApiService {
     if (response.statusCode != 200) {
       throw Exception(
         'Erreur lors de la récupération du favori '
-        '(${response.statusCode}) : ${response.body}',
+            '(${response.statusCode}) : ${response.body}',
       );
     }
 
@@ -174,6 +190,46 @@ class ApiService {
     throw Exception('Format de réponse du favori invalide.');
   }
 
+  // Récupérer les commandes favorites du client connecté
+  Future<List<Order>> getFavoriteOrders() async {
+    final token = await getToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Veuillez vous connecter.');
+    }
+
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}${ApiConfig.favoriteOrders}',
+    );
+
+    final response = await http.get(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception(
+        'Erreur lors de la récupération des favoris '
+            '(${response.statusCode}) : ${response.body}',
+      );
+    }
+
+    final decoded = jsonDecode(response.body);
+
+    if (decoded is List) {
+      return decoded
+          .map((item) => Order.fromJson(
+        Map<String, dynamic>.from(item),
+      ))
+          .toList();
+    }
+
+    throw Exception('Format de réponse des favoris invalide.');
+  }
+
   // Récupérer les commandes du client connecté
   Future<List<Order>> getMyOrders() async {
     final token = await getToken();
@@ -182,7 +238,9 @@ class ApiService {
       throw Exception('Veuillez vous connecter.');
     }
 
-    final url = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.myOrders}');
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}${ApiConfig.myOrders}',
+    );
 
     final response = await http.get(
       url,
@@ -195,7 +253,7 @@ class ApiService {
     if (response.statusCode != 200) {
       throw Exception(
         'Erreur lors de la récupération des commandes '
-        '(${response.statusCode}) : ${response.body}',
+            '(${response.statusCode}) : ${response.body}',
       );
     }
 
@@ -203,7 +261,9 @@ class ApiService {
 
     if (decoded is List) {
       return decoded
-          .map((item) => Order.fromJson(Map<String, dynamic>.from(item)))
+          .map((item) => Order.fromJson(
+        Map<String, dynamic>.from(item),
+      ))
           .toList();
     }
 
@@ -212,7 +272,9 @@ class ApiService {
 
       if (data is List) {
         return data
-            .map((item) => Order.fromJson(Map<String, dynamic>.from(item)))
+            .map((item) => Order.fromJson(
+          Map<String, dynamic>.from(item),
+        ))
             .toList();
       }
     }
@@ -242,7 +304,8 @@ class ApiService {
       }),
     );
 
-    if (response.statusCode != 200 && response.statusCode != 201) {
+    if (response.statusCode != 200 &&
+        response.statusCode != 201) {
       throw Exception(
         'Erreur lors de la commande (${response.statusCode}) : ${response.body}',
       );

@@ -1,14 +1,7 @@
-import 'package:flutter/foundation.dart';
-
 class ApiConfig {
-  // Navigateur : localhost. Émulateur Android : 10.0.2.2.
+  // Android Emulator: adresse de la machine qui héberge Spring Boot.
   // Sur un téléphone physique, remplacer par l'adresse IP locale du PC.
-  static String get baseUrl {
-    if (kIsWeb) {
-      return 'http://localhost:8080/api';
-    }
-    return 'http://10.0.2.2:8080/api';
-  }
+  static const String baseUrl = 'http://10.0.2.2:8080/api';
 
   static const String pizzas = '/pizzas';
   static const String availablePizzas = '/pizzas/available';
@@ -21,6 +14,7 @@ class ApiConfig {
   static const String orders = '/orders';
   static const String myOrders = '/orders/my-orders';
   static const String favoritePizza = '/orders/favorite';
+  static const String favoriteOrders = '/orders/favorites';
 
   static const String login = '/auth/login';
   static const String register = '/auth/register';

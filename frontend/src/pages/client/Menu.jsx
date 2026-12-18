@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -13,7 +12,7 @@ import doughService from "../../services/doughService";
 import toppingService from "../../services/toppingService";
 import OrderReceipt from "../../components/cart/OrderReceipt";
 import orderService from "../../services/orderService";
- 
+
 import ClientNotificationBell from "../../components/notification/ClientNotificationBell";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -74,6 +73,9 @@ function Menu() {
   }, [cart]);
 
   // PP6.4 : Initialiser une nouvelle commande vide
+  // Cet effet réagit à un signal de navigation externe (location.state),
+  // l'initialisation d'état y est volontaire.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!location.state?.newOrder) return;
 
@@ -98,6 +100,7 @@ function Menu() {
       state: null,
     });
   }, [location.state, navigate]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // Chargement des pizzas
   useEffect(() => {
@@ -136,14 +139,12 @@ function Menu() {
   }, []);
 
   // Chargement des tailles, pâtes et garnitures
+  // (optionsLoading est déjà à true et optionsError à "" au départ)
   useEffect(() => {
     let isMounted = true;
 
     const loadOptions = async () => {
       try {
-        setOptionsLoading(true);
-        setOptionsError("");
-
         const [sizesData, doughsData, toppingsData] = await Promise.all([
           sizeService.getAvailableSizes(),
           doughService.getAvailableDoughs(),
@@ -186,6 +187,8 @@ function Menu() {
   }, []);
 
   // PP7 : Surprise Me - choisir une pizza et ses options au hasard
+  // Même cas que ci-dessus : réaction à un signal de navigation externe.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!location.state?.surprise) return;
 
@@ -197,29 +200,18 @@ function Menu() {
       state: null,
     });
 
-    if (
-      pizzas.length === 0 ||
-      sizes.length === 0 ||
-      doughs.length === 0
-    ) {
+    if (pizzas.length === 0 || sizes.length === 0 || doughs.length === 0) {
       setCheckoutError(
         "Impossible de générer une pizza. Vérifie les données disponibles."
       );
       return;
     }
 
-    const randomPizza =
-      pizzas[Math.floor(Math.random() * pizzas.length)];
+    const randomPizza = pizzas[Math.floor(Math.random() * pizzas.length)];
+    const randomSize = sizes[Math.floor(Math.random() * sizes.length)];
+    const randomDough = doughs[Math.floor(Math.random() * doughs.length)];
 
-    const randomSize =
-      sizes[Math.floor(Math.random() * sizes.length)];
-
-    const randomDough =
-      doughs[Math.floor(Math.random() * doughs.length)];
-
-    const shuffledToppings = [...toppings].sort(
-      () => Math.random() - 0.5
-    );
+    const shuffledToppings = [...toppings].sort(() => Math.random() - 0.5);
 
     const randomCount =
       shuffledToppings.length === 0
@@ -250,6 +242,7 @@ function Menu() {
     toppings,
     navigate,
   ]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // Calcul du prix de la pizza personnalisée
   const customizationPrice = useMemo(() => {
@@ -378,9 +371,7 @@ function Menu() {
   const increaseQuantity = (id) => {
     setCart((currentCart) =>
       currentCart.map((item) =>
-        item.id === id
-          ? { ...item, quantity: item.quantity + 1 }
-          : item
+        item.id === id ? { ...item, quantity: item.quantity + 1 } : item
       )
     );
   };
@@ -389,18 +380,14 @@ function Menu() {
     setCart((currentCart) =>
       currentCart
         .map((item) =>
-          item.id === id
-            ? { ...item, quantity: item.quantity - 1 }
-            : item
+          item.id === id ? { ...item, quantity: item.quantity - 1 } : item
         )
         .filter((item) => item.quantity > 0)
     );
   };
 
   const removeFromCart = (id) => {
-    setCart((currentCart) =>
-      currentCart.filter((item) => item.id !== id)
-    );
+    setCart((currentCart) => currentCart.filter((item) => item.id !== id));
   };
 
   // Création de la commande
@@ -447,8 +434,7 @@ function Menu() {
     }
 
     const orderData = {
-      deliveryAddress:
-        orderType === "DELIVERY" ? deliveryAddress.trim() : "",
+      deliveryAddress: orderType === "DELIVERY" ? deliveryAddress.trim() : "",
       orderType,
       items: cart.map((item) => ({
         pizzaId: Number(item.pizzaId),
@@ -510,7 +496,9 @@ function Menu() {
           setCartOpen(true);
         }}
       />
-       <ClientNotificationBell />
+
+      <ClientNotificationBell />
+
       <main className="menu-page">
         <section className="menu-page-heading">
           <span className="section-label">
@@ -573,10 +561,7 @@ function Menu() {
               {error}
             </p>
           ) : (
-            <PizzaList
-              pizzas={filteredPizzas}
-              onAddToCart={openCustomizer}
-            />
+            <PizzaList pizzas={filteredPizzas} onAddToCart={openCustomizer} />
           )}
         </section>
       </main>
@@ -585,10 +570,7 @@ function Menu() {
 
       {/* FENÊTRE DE PERSONNALISATION */}
       {customizingPizza && (
-        <div
-          className="menu-customizer-overlay"
-          onClick={closeCustomizer}
-        >
+        <div className="menu-customizer-overlay" onClick={closeCustomizer}>
           <div
             className="menu-customizer-modal"
             role="dialog"
@@ -599,9 +581,7 @@ function Menu() {
             <div className="menu-customizer-header">
               <div>
                 <span>PERSONNALISATION</span>
-                <h2 id="customizer-title">
-                  {customizingPizza.name}
-                </h2>
+                <h2 id="customizer-title">{customizingPizza.name}</h2>
               </div>
 
               <button
@@ -646,17 +626,11 @@ function Menu() {
                           type="radio"
                           name="pizza-size"
                           value={size.id}
-                          checked={
-                            String(selectedSizeId) === String(size.id)
-                          }
-                          onChange={() =>
-                            setSelectedSizeId(String(size.id))
-                          }
+                          checked={String(selectedSizeId) === String(size.id)}
+                          onChange={() => setSelectedSizeId(String(size.id))}
                         />
 
-                        <span className="menu-option-name">
-                          {size.name}
-                        </span>
+                        <span className="menu-option-name">{size.name}</span>
 
                         <span className="menu-option-price">
                           +{Number(size.extraPrice || 0).toFixed(2)} DT
@@ -689,17 +663,11 @@ function Menu() {
                           type="radio"
                           name="pizza-dough"
                           value={dough.id}
-                          checked={
-                            String(selectedDoughId) === String(dough.id)
-                          }
-                          onChange={() =>
-                            setSelectedDoughId(String(dough.id))
-                          }
+                          checked={String(selectedDoughId) === String(dough.id)}
+                          onChange={() => setSelectedDoughId(String(dough.id))}
                         />
 
-                        <span className="menu-option-name">
-                          {dough.name}
-                        </span>
+                        <span className="menu-option-name">{dough.name}</span>
 
                         <span className="menu-option-price">
                           +{Number(dough.extraPrice || 0).toFixed(2)} DT

@@ -1,4 +1,3 @@
-
 package com.pizzapetes.service;
 
 import com.pizzapetes.dto.AuthResponse;
@@ -54,6 +53,10 @@ public class AuthService {
     private static final Pattern EMAIL_PATTERN =
             Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
+    // Numéro tunisien : 8 chiffres (commençant par 2, 3, 4, 5, 7 ou 9), +216 facultatif
+    private static final Pattern PHONE_PATTERN =
+            Pattern.compile("^(\\+216|00216)?[2-579]\\d{7}$");
+
     // Valider la sécurité du mot de passe (PP1.3)
     private void validatePassword(String password) {
         if (password == null || password.length() < 8
@@ -82,6 +85,19 @@ public class AuthService {
 
         if (!EMAIL_PATTERN.matcher(request.getEmail().trim()).matches()) {
             throw new RuntimeException("Le format de l'adresse email est invalide.");
+        }
+
+        // Téléphone : facultatif (app mobile), mais valide s'il est renseigné
+        if (!isBlank(request.getPhone())) {
+            String phone = request.getPhone().replaceAll("[\\s.-]", "");
+
+            if (!PHONE_PATTERN.matcher(phone).matches()) {
+                throw new RuntimeException(
+                        "Le numéro de téléphone est invalide "
+                                + "(8 chiffres, ex : 22 123 456).");
+            }
+
+            request.setPhone(phone);
         }
 
         validatePassword(request.getPassword());

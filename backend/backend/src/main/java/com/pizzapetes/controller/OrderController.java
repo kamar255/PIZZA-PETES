@@ -60,6 +60,25 @@ public class OrderController {
         );
     }
 
+    // Commandes favorites du client connecté
+    @GetMapping("/favorites")
+    public ResponseEntity<List<OrderDTO>> getFavoriteOrders(
+            Principal principal) {
+        return ResponseEntity.ok(
+                orderService.getFavoriteOrders(principal.getName())
+        );
+    }
+
+    // Ajouter / retirer une commande des favoris
+    @PatchMapping("/{id}/favorite")
+    public ResponseEntity<OrderDTO> toggleFavorite(
+            @PathVariable Long id,
+            Principal principal) {
+        return ResponseEntity.ok(
+                orderService.toggleFavorite(id, principal.getName())
+        );
+    }
+
     // Récupérer les commandes d'un utilisateur
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<OrderDTO>> getOrdersByUserId(

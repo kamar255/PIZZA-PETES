@@ -1,28 +1,69 @@
 
-import { Link } from "react-router-dom";
-import { Heart, Trash2 } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Heart, RefreshCw, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import Navbar from "../../components/common/Navbar";
 import Footer from "../../components/common/Footer";
 import favoriteOrderService from "../../services/favoriteOrderService";
+import { addOrderItemsToCart } from "../../utils/cart";
 import "../../styles/order-page.css";
 
 function FavoriteOrders() {
 
+    const navigate = useNavigate();
+
     const [favorites, setFavorites] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    // Actualiser la liste des commandes favorites
-    const refresh = () => {
-        setFavorites(favoriteOrderService.getFavorites());
-    };
-
+    // PP10.6 : charger les commandes favorites depuis la base de données
     useEffect(() => {
-        refresh();
+        let active = true;
+
+        favoriteOrderService.getFavorites()
+            .then(data => {
+                if (active) setFavorites(Array.isArray(data) ? data : []);
+            })
+            .catch(err => {
+                if (active) {
+                    setError(
+                        err.response?.data?.message ||
+                        err.message ||
+                        "Impossible de charger vos favoris."
+                    );
+                }
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
     }, []);
 
-    // Supprimer une commande des favoris
-    const remove = (id) => {
-        setFavorites(favoriteOrderService.remove(id));
+    // PP10.5 : retirer une commande des favoris
+    const remove = async (id) => {
+        try {
+            await favoriteOrderService.toggle(id);
+            setFavorites(prev => prev.filter(order => order.id !== id));
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                err.message ||
+                "Impossible de retirer ce favori."
+            );
+        }
+    };
+
+    // Recommander une commande favorite
+    const reorder = (order) => {
+        try {
+            addOrderItemsToCart(order.items || []);
+            navigate("/menu");
+        } catch {
+            setError("Impossible d'ajouter cette commande au panier.");
+        }
     };
 
     return (
@@ -44,7 +85,15 @@ function FavoriteOrders() {
                     </p>
                 </header>
 
-                {favorites.length === 0 ? (
+                {error && (
+                    <div className="order-state order-error">{error}</div>
+                )}
+
+                {loading ? (
+
+                    <div className="order-state">Chargement...</div>
+
+                ) : favorites.length === 0 ? (
 
                     <div className="order-state">
                         <Heart size={42} />
@@ -80,7 +129,7 @@ function FavoriteOrders() {
 
                                 <div className="order-card-info">
                                     <span>
-                                        {order.items?.length ?? order.orderItems?.length ?? 0}
+                                        {order.items?.length ?? 0}
                                         {" "}article(s)
                                     </span>
 
@@ -97,6 +146,14 @@ function FavoriteOrders() {
                                     >
                                         Voir les détails
                                     </Link>
+
+                                    <button
+                                        className="order-button"
+                                        onClick={() => reorder(order)}
+                                    >
+                                        <RefreshCw size={16} />
+                                        Re-order
+                                    </button>
 
                                     <button
                                         className="order-button order-button-light"

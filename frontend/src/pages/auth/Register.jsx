@@ -4,192 +4,115 @@ import { useNavigate } from "react-router-dom";
 import authService from "../../services/authService";
 import RegisterForm from "../../components/auth/RegisterForm";
 
-
 function Register() {
+  const navigate = useNavigate();
 
-    const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    address: "",
+    city: "",
+    state: "",
+    phone: "",
+    password: "",
+    confirmPassword: "",
+  });
 
-    // Données du formulaire d'inscription
-    const [formData, setFormData] = useState({
-        firstName: "",
-        lastName: "",
-        email: "",
-        address: "",
-        city: "",
-        state: "",
-        password: "",
-        confirmPassword: "",
-    });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-    const [error, setError] = useState("");
-    const [loading, setLoading] = useState(false);
+  const handleChange = (event) => {
+    const { name, value } = event.target;
 
+    setFormData((previousData) => ({
+      ...previousData,
+      [name]: value,
+    }));
+  };
 
-    // Modifier les valeurs des champs
-    const handleChange = (event) => {
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError("");
 
-        const { name, value } = event.target;
+    if (formData.password.length < 6) {
+      setError("Le mot de passe doit contenir au moins 6 caractères.");
+      return;
+    }
 
-        setFormData((previousData) => ({
-            ...previousData,
-            [name]: value,
-        }));
+    if (formData.password !== formData.confirmPassword) {
+      setError("Les mots de passe ne correspondent pas.");
+      return;
+    }
 
-    };
+    setLoading(true);
 
+    try {
+      // On n'envoie pas confirmPassword au backend
+      // eslint-disable-next-line no-unused-vars
+      const { confirmPassword, ...payload } = formData;
 
-    // Vérifier et envoyer le formulaire
-    const handleSubmit = async (event) => {
+      await authService.register({
+        ...payload,
+        firstName: payload.firstName.trim(),
+        lastName: payload.lastName.trim(),
+        email: payload.email.trim(),
+        address: payload.address.trim(),
+        city: payload.city.trim(),
+        phone: payload.phone.trim(),
+      });
 
-        event.preventDefault();
-        setError("");
+      navigate("/login", {
+        replace: true,
+        state: {
+          message: "Compte créé avec succès. Vous pouvez vous connecter.",
+        },
+      });
+    } catch (err) {
+      console.error("Erreur d'inscription :", err);
 
+      setError(
+        err.response?.data?.message ||
+          err.message ||
+          "Impossible de créer le compte."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
-        // Vérifier les champs obligatoires
-        if (
-            !formData.firstName.trim() ||
-            !formData.lastName.trim() ||
-            !formData.email.trim() ||
-            !formData.address.trim() ||
-            !formData.city.trim() ||
-            !formData.state.trim() ||
-            !formData.password ||
-            !formData.confirmPassword
-        ) {
+  return (
+    <main className="auth-page">
+      {/* PANNEAU VISUEL */}
+      <section className="auth-visual">
+        <div className="auth-logo">Pizza Pete's</div>
 
-            setError("Tous les champs obligatoires doivent être remplis.");
-            return;
+        <div className="auth-visual-content">
+          <h1>
+            Le goût de l'Italie,
+            <br />
+            chez vous.
+          </h1>
 
-        }
+          <p>
+            Découvrez nos pizzas artisanales, préparées avec passion et des
+            ingrédients soigneusement sélectionnés.
+          </p>
+        </div>
+      </section>
 
-
-        // Vérifier le format de l'adresse email
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(formData.email.trim())) {
-
-            setError("Le format de l'adresse e-mail est invalide.");
-            return;
-
-        }
-
-
-        // Vérifier la confirmation du mot de passe
-        if (formData.password !== formData.confirmPassword) {
-
-            setError("Les mots de passe ne correspondent pas.");
-            return;
-
-        }
-
-
-        // Vérifier la sécurité du mot de passe
-        if (
-            formData.password.length < 8 ||
-            !/[A-Za-z]/.test(formData.password) ||
-            !/\d/.test(formData.password)
-        ) {
-
-            setError(
-                "Le mot de passe doit contenir au moins 8 caractères, dont une lettre et un chiffre."
-            );
-
-            return;
-
-        }
-
-
-        setLoading(true);
-
-        try {
-
-            // Préparer les données à envoyer au backend
-            const userData = {
-                firstName: formData.firstName.trim(),
-                lastName: formData.lastName.trim(),
-                email: formData.email.trim(),
-                address: formData.address.trim(),
-                city: formData.city.trim(),
-                state: formData.state.trim(),
-                password: formData.password,
-            };
-
-
-            // Appeler le service d'inscription
-            await authService.register(userData);
-
-
-            // Rediriger vers la page de connexion
-            navigate("/login", {
-                state: {
-                    message: "Votre compte a été créé. Connectez-vous.",
-                },
-            });
-
-        } catch (error) {
-
-            console.error("Erreur d'inscription :", error);
-
-            setError(
-                error.response?.data?.message ||
-                (typeof error.response?.data === "string"
-                    ? error.response.data
-                    : "Impossible de créer le compte. Vérifiez vos informations.")
-            );
-
-        } finally {
-
-            setLoading(false);
-
-        }
-
-    };
-
-
-    return (
-
-        <main className="auth-page">
-
-            {/* Section visuelle */}
-            <section className="auth-visual">
-
-                <div className="auth-logo">
-                    Pizza Pete's
-                </div>
-
-                <div className="auth-visual-content">
-
-                    <h1>
-                        Rejoignez notre
-                        <br />
-                        univers gourmand.
-                    </h1>
-
-                    <p>
-                        Créez votre compte Pizza Pete's et profitez
-                        de nos pizzas artisanales, préparées avec
-                        passion et des ingrédients de qualité.
-                    </p>
-
-                </div>
-
-            </section>
-
-
-            {/* Formulaire d'inscription */}
-            <section className="auth-form-container">
-
-                <RegisterForm
-                    formData={formData}
-                    handleChange={handleChange}
-                    handleSubmit={handleSubmit}
-                    error={error}
-                    loading={loading}
-                />
-
-            </section>
-
-        </main>
-
-    );
-
+      {/* FORMULAIRE D'INSCRIPTION */}
+      <section className="auth-form-container">
+        <RegisterForm
+          formData={formData}
+          handleChange={handleChange}
+          handleSubmit={handleSubmit}
+          error={error}
+          loading={loading}
+        />
+      </section>
+    </main>
+  );
 }
+
 export default Register;

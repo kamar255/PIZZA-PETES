@@ -1,9 +1,72 @@
-
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
+import orderService from "../../services/orderService";
+import { addOrderItemsToCart } from "../../utils/cart";
+import FavoritePickerModal from "./FavoritePickerModal";
 import "./QuickOptions.css";
 
 function QuickOptions() {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const [favoriteMessage, setFavoriteMessage] = useState("");
+  const [favoriteLoading, setFavoriteLoading] = useState(false);
+  const [favoriteOrders, setFavoriteOrders] = useState([]);
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  // Ajouter une commande favorite au panier puis ouvrir le menu
+  const reorderFavoriteOrder = (order) => {
+    try {
+      addOrderItemsToCart(order.items || []);
+      navigate("/menu");
+    } catch {
+      setFavoriteMessage("Impossible d'ajouter cette commande au panier.");
+    }
+  };
+
+  // PP8.1 : « Re-order my fave » depuis les Quick Options
+  const handleReorderFave = async () => {
+    setFavoriteMessage("");
+    setPickerOpen(false);
+
+    if (!isAuthenticated) {
+      navigate("/login");
+      return;
+    }
+
+    try {
+      setFavoriteLoading(true);
+
+      const favorites = await orderService.getFavoriteOrders();
+      const list = Array.isArray(favorites) ? favorites : [];
+
+      // 1 seule commande favorite : on la recommande directement
+      if (list.length === 1) {
+        reorderFavoriteOrder(list[0]);
+        return;
+      }
+
+      // Plusieurs commandes favorites : le client choisit
+      if (list.length > 1) {
+        setFavoriteOrders(list);
+        setPickerOpen(true);
+        return;
+      }
+
+      // Aucune commande favorite : pizza la plus commandée
+      const favorite = await orderService.getFavoritePizza();
+      addOrderItemsToCart([favorite], true);
+      navigate("/menu");
+    } catch (err) {
+      setFavoriteMessage(
+        err.response?.status === 404
+          ? "Aucune favorite : ajoutez une commande à vos favoris depuis l'historique."
+          : "Impossible de récupérer vos favoris."
+      );
+    } finally {
+      setFavoriteLoading(false);
+    }
+  };
 
   const handleCustomize = () => {
     navigate("/menu", {
@@ -108,7 +171,56 @@ function QuickOptions() {
           </div>
         </div>
 
+        {/* Troisième carte : Re-order my fave */}
+
+        <div className="quick-option-card">
+
+          <div className="quick-option-image">
+            <img
+              src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=900"
+              alt="Votre pizza préférée"
+            />
+
+            <span className="image-tag">
+              VOTRE FAVORITE
+            </span>
+          </div>
+
+          <div className="quick-option-content">
+
+            <h3>Re-order my fave</h3>
+
+            <p>
+              Retrouvez votre pizza la plus commandée et
+              ajoutez-la au panier en un clic.
+            </p>
+
+            <button
+              className="quick-option-btn"
+              onClick={handleReorderFave}
+              disabled={favoriteLoading}
+              type="button"
+            >
+              {favoriteLoading ? "Chargement..." : "Recommander ma favorite"}
+              <span>→</span>
+            </button>
+
+            {favoriteMessage && (
+              <p className="quick-option-message">{favoriteMessage}</p>
+            )}
+
+          </div>
+        </div>
+
       </div>
+
+      {pickerOpen && (
+        <FavoritePickerModal
+          orders={favoriteOrders}
+          onClose={() => setPickerOpen(false)}
+          onSelect={reorderFavoriteOrder}
+        />
+      )}
     </section>
   );
 }
