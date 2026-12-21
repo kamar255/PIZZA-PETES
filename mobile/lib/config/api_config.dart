@@ -1,10 +1,4 @@
 class ApiConfig {
-  // ===== À MODIFIER SELON TON CAS =====
-  //Émulateur Android  : '10.0.2.2'
-  // /Téléphone physique : l'adresse IP locale du PC (ex. '192.168.1.25'),
-  //                      téléphone et PC sur le même Wi-Fi.
-  // Changer sans modifier le code :
-  // flutter run --dart-define=API_HOST=10.0.2.2
   static const String host = String.fromEnvironment(
     'API_HOST',
     defaultValue: '192.168.1.14',
