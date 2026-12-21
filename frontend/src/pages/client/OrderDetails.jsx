@@ -5,6 +5,17 @@ import Footer from "../../components/common/Footer";
 import orderService from "../../services/orderService";
 import "../../styles/order-page.css";
 
+// Traduire les statuts
+const STATUS_LABELS = {
+    PENDING: "En attente",
+    CONFIRMED: "Confirmée",
+    PREPARING: "En préparation",
+    READY: "Prête",
+    OUT_FOR_DELIVERY: "En livraison",
+    DELIVERED: "Livrée",
+    CANCELLED: "Annulée"
+};
+
 function OrderDetails() {
     const { id } = useParams();
 
@@ -60,7 +71,7 @@ function OrderDetails() {
                                 ? new Date(order.orderDate).toLocaleString("fr-TN")
                                 : "Inconnue"}
                         </p>
-                        <p>Statut : {order.status}</p>
+                        <p>Statut : {STATUS_LABELS[order.status] || order.status}</p>
                         <p>
                             Mode :{" "}
                             {order.orderType === "DELIVERY" ? "Livraison" : "À emporter"}

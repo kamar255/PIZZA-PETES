@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 import {
+  MapPin,
   User,
   Mail,
   Phone,
@@ -62,14 +63,14 @@ function Profile() {
   };
 
   // PP8.6 : ajouter la pizza favorite au panier
-  const handleAddFavoriteToCart = () => {
+  const handleAddFavoriteToCart = async () => {
     if (!favoritePizza) return;
 
     try {
-      addOrderItemsToCart([favoritePizza], true);
+      await addOrderItemsToCart([favoritePizza], true);
       navigate("/menu");
-    } catch {
-      setFavoriteError("Impossible d'ajouter la pizza au panier.");
+    } catch (err) {
+      setFavoriteError(err.message || "Impossible d'ajouter la pizza au panier.");
     }
   };
 
@@ -150,6 +151,15 @@ function Profile() {
                 <strong>
                   {user.phone || "Non renseigné"}
                 </strong>
+              </div>
+            </div>
+
+            <div className="profile-info-item">
+              <MapPin size={20} />
+
+              <div>
+                <span>Adresse</span>
+                <strong>{user.address || "Non renseignée"}</strong>
               </div>
             </div>
 

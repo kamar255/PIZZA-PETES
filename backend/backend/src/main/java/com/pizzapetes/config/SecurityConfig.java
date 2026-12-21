@@ -1,5 +1,7 @@
 package com.pizzapetes.config;
 
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.http.HttpStatus;
 import com.pizzapetes.security.JwtAuthFilter;
 
 import org.springframework.context.annotation.Bean;
@@ -55,6 +57,8 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
+                .exceptionHandling(e -> e.authenticationEntryPoint(
+                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> auth
 
                         // Authentification publique
@@ -189,6 +193,9 @@ public class SecurityConfig {
                         // Notifications : utilisateurs authentifiés
                         .requestMatchers("/api/notifications/**")
                         .hasAnyRole("CLIENT", "ADMIN")
+
+                        // Articles de commande : ADMIN
+                        .requestMatchers("/api/order-items/**").hasRole("ADMIN")
 
                         // Autres routes : authentification obligatoire
                         .anyRequest().authenticated()

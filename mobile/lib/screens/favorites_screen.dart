@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config/api_config.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
 import '../state/cart.dart';
@@ -204,7 +205,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
     final path = imagePath.startsWith('/') ? imagePath : '/$imagePath';
 
-    return Uri.parse('http://10.0.2.2:5173').resolve(path).toString();
+    return Uri.parse(ApiConfig.imageBaseUrl).resolve(path).toString();
   }
 
   String _money(double value) =>

@@ -1,8 +1,11 @@
-
 package com.pizzapetes.service;
 
 import com.pizzapetes.dto.UserDTO;
 import com.pizzapetes.entity.User;
+import com.pizzapetes.enums.OrderStatus;
+import com.pizzapetes.enums.RoleName;
+import com.pizzapetes.repository.NotificationRepository;
+import com.pizzapetes.repository.OrderRepository;
 import com.pizzapetes.repository.UserRepository;
 
 import org.springframework.stereotype.Service;
@@ -16,14 +19,26 @@ public class UserService {
 
     private final UserRepository userRepository;
 
-    public UserService(UserRepository userRepository) {
+    private final OrderRepository orderRepository;
+    private final NotificationRepository notificationRepository;
+
+    // Domaine réservé aux comptes supprimés qui ont un historique
+    private static final String DELETED_DOMAIN = "@supprime.invalid";
+
+    public UserService(
+            UserRepository userRepository,
+            OrderRepository orderRepository,
+            NotificationRepository notificationRepository) {
         this.userRepository = userRepository;
+        this.orderRepository = orderRepository;
+        this.notificationRepository = notificationRepository;
     }
 
     @Transactional(readOnly = true)
     public List<UserDTO> getAllUsers() {
         return userRepository.findAll()
                 .stream()
+                .filter(user -> !user.getEmail().endsWith(DELETED_DOMAIN))
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
@@ -80,6 +95,10 @@ public class UserService {
         user.setEmail(userDTO.getEmail());
         user.setPhone(userDTO.getPhone());
 
+        if (userDTO.getAddress() != null) {
+            user.setAddress(userDTO.getAddress().trim());
+        }
+
         User updatedUser = userRepository.save(user);
 
         return convertToDTO(updatedUser);
@@ -109,7 +128,44 @@ public class UserService {
                 .orElseThrow(() ->
                         new RuntimeException("Utilisateur introuvable : " + id));
 
-        userRepository.delete(user);
+        if (user.getRole() != null
+                && user.getRole().getName() == RoleName.ADMIN) {
+            throw new RuntimeException(
+                    "La suppression d'un compte administrateur est interdite.");
+        }
+
+        var orders = orderRepository.findByUserId(id);
+
+        boolean hasActiveOrder = orders.stream().anyMatch(order ->
+                order.getStatus() != OrderStatus.DELIVERED
+                        && order.getStatus() != OrderStatus.CANCELLED);
+
+        if (hasActiveOrder) {
+            throw new RuntimeException(
+                    "Ce client a une commande en cours : terminez-la ou annulez-la d'abord.");
+        }
+
+        notificationRepository.deleteAll(
+                notificationRepository.findByUserIdOrderByCreatedAtDesc(id));
+
+        if (orders.isEmpty()) {
+            userRepository.delete(user);
+            return;
+        }
+
+        // Le client a des commandes : on garde l'historique des ventes
+        // et on efface ses données personnelles
+        user.setFirstName("Utilisateur");
+        user.setLastName("supprimé");
+        user.setEmail("compte-" + id + DELETED_DOMAIN);
+        user.setPhone(null);
+        user.setAddress("");
+        user.setCity("");
+        user.setState("");
+        user.setResetToken(null);
+        user.setResetTokenExpiry(null);
+        user.setEnabled(false);
+        userRepository.save(user);
     }
 
     // Vérifier que l'adresse email n'est pas déjà utilisée
@@ -136,7 +192,7 @@ public class UserService {
                 ? user.getRole().getName().name()
                 : "CLIENT";
 
-        return new UserDTO(
+        UserDTO dto = new UserDTO(
                 user.getId(),
                 user.getFirstName(),
                 user.getLastName(),
@@ -145,5 +201,7 @@ public class UserService {
                 roleName,
                 user.isEnabled()
         );
+        dto.setAddress(user.getAddress());
+        return dto;
     }
 }

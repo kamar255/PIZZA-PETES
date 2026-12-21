@@ -230,6 +230,74 @@ class ApiService {
     throw Exception('Format de réponse des favoris invalide.');
   }
 
+  // ===== Notifications =====
+
+  Future<Map<String, String>> _authHeaders() async {
+    final token = await getToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Veuillez vous connecter.');
+    }
+
+    return {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $token',
+    };
+  }
+
+  Future<List<Map<String, dynamic>>> _getNotificationList(
+      String endpoint,
+      ) async {
+    final response = await http.get(
+      Uri.parse('${ApiConfig.baseUrl}$endpoint'),
+      headers: await _authHeaders(),
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception(
+        'Erreur lors de la récupération des notifications '
+            '(${response.statusCode}) : ${response.body}',
+      );
+    }
+
+    final decoded = jsonDecode(response.body);
+
+    if (decoded is List) {
+      return decoded
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+    }
+
+    throw Exception('Format de réponse des notifications invalide.');
+  }
+
+  // Toutes les notifications du client connecté
+  Future<List<Map<String, dynamic>>> getNotifications() {
+    return _getNotificationList(ApiConfig.notifications);
+  }
+
+  // Nombre de notifications non lues
+  Future<int> getUnreadNotificationsCount() async {
+    final list = await _getNotificationList(ApiConfig.unreadNotifications);
+    return list.length;
+  }
+
+  // Marquer une notification comme lue
+  Future<void> markNotificationAsRead(int id) async {
+    final response = await http.patch(
+      Uri.parse('${ApiConfig.baseUrl}${ApiConfig.notifications}/$id/read'),
+      headers: await _authHeaders(),
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception(
+        'Erreur lors de la mise à jour de la notification '
+            '(${response.statusCode}).',
+      );
+    }
+  }
+
   // Récupérer les commandes du client connecté
   Future<List<Order>> getMyOrders() async {
     final token = await getToken();

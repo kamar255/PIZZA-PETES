@@ -294,7 +294,9 @@ public class OrderService {
 
             for (OrderItemDTO item : order.getItems()) {
                 String key = item.getPizzaId() + "-" + item.getSizeId()
-                        + "-" + item.getDoughId();
+                        + "-" + item.getDoughId() + "-"
+                        + item.getToppings().stream()
+                                .map(ToppingDTO::getId).sorted().toList();
 
                 grouped.putIfAbsent(key, item);
                 totals.merge(key,
@@ -624,6 +626,7 @@ public class OrderService {
                         "Commande introuvable"
                 ));
 
+        notificationRepository.deleteByOrderId(id);
         orderRepository.delete(order);
     }
 

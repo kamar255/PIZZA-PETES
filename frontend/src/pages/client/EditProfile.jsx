@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
@@ -22,6 +21,7 @@ function EditProfile() {
     lastName: user?.lastName || "",
     email: user?.email || "",
     phone: user?.phone || "",
+    address: user?.address || "",
   }));
 
   const [loading, setLoading] = useState(false);
@@ -159,6 +159,14 @@ function EditProfile() {
               onChange={handleChange}
               placeholder="Votre numéro de téléphone"
               required
+            />
+
+            <Input
+              label="Adresse"
+              name="address"
+              value={formData.address}
+              onChange={handleChange}
+              placeholder="Votre adresse"
             />
 
             {error && (

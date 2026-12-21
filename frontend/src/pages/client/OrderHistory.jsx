@@ -1,5 +1,4 @@
-
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Heart, RefreshCw, ReceiptText } from "lucide-react";
 
@@ -13,7 +12,6 @@ import { addOrderItemsToCart } from "../../utils/cart";
 import "../../styles/order-page.css";
 import "./OrderHistory.css";
 
-const CART_STORAGE_KEY = "pizza-petes-cart";
 
 // Formater le prix
 const money = (value) => `${Number(value ?? 0).toFixed(2)} DT`;
@@ -39,6 +37,8 @@ function OrderHistory() {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    // Pizza favorite : même calcul que la page Profil (serveur)
+    const [recommendedPizza, setRecommendedPizza] = useState(null);
 
     // Charger les commandes
     const load = async () => {
@@ -115,7 +115,7 @@ function OrderHistory() {
     };
 
     // PP8.5 : recommander tous les articles d'une commande de l'historique
-    const handleReorderOrder = (order) => {
+    const handleReorderOrder = async (order) => {
         try {
             const items = order.items || order.orderItems || [];
 
@@ -124,98 +124,40 @@ function OrderHistory() {
                 return;
             }
 
-            addOrderItemsToCart(items);
+            await addOrderItemsToCart(items);
             navigate("/menu");
         } catch (err) {
             console.error("ERREUR RE-ORDER :", err);
-            alert("Impossible de recommander cette commande.");
+            alert(err.message || "Impossible de recommander cette commande.");
         }
     };
 
-    // Trouver la pizza la plus commandée
-    const recommendedPizza = useMemo(() => {
-        const pizzaCounts = new Map();
+    // Charger la pizza la plus commandée (404 si aucune commande)
+    useEffect(() => {
+        let active = true;
 
-        orders
-            .filter(order => order.status !== "CANCELLED")
-            .forEach(order => {
-                const items = order.items || order.orderItems || [];
-
-                items.forEach(item => {
-                    const pizzaId = item.pizzaId;
-
-                    if (!pizzaId) return;
-
-                    const quantity = Number(item.quantity || 0);
-                    const current = pizzaCounts.get(pizzaId);
-
-                    if (current) {
-                        current.quantity += quantity;
-                    } else {
-                        pizzaCounts.set(pizzaId, {
-                            ...item,
-                            pizzaId,
-                            quantity
-                        });
-                    }
-                });
+        orderService.getFavoritePizza()
+            .then(data => {
+                if (active) setRecommendedPizza(data);
+            })
+            .catch(() => {
+                if (active) setRecommendedPizza(null);
             });
 
-        return [...pizzaCounts.values()]
-            .sort((a, b) => b.quantity - a.quantity)[0] || null;
+        return () => {
+            active = false;
+        };
     }, [orders]);
 
     // Commander à nouveau la pizza recommandée
-    const handleReorder = () => {
-        if (
-            !recommendedPizza?.pizzaId ||
-            !recommendedPizza?.sizeId ||
-            !recommendedPizza?.doughId
-        ) {
-            alert(
-                "Impossible de recommander cette pizza : certaines informations sont manquantes."
-            );
-            return;
-        }
-
+    const handleReorder = async () => {
         try {
-            const savedCart = localStorage.getItem(CART_STORAGE_KEY);
-            const currentCart = savedCart ? JSON.parse(savedCart) : [];
-
-            if (!Array.isArray(currentCart)) {
-                throw new Error("Format du panier invalide.");
-            }
-
-            const toppings = Array.isArray(recommendedPizza.toppings)
-                ? recommendedPizza.toppings
-                : [];
-
-            const cartItem = {
-                id: `custom-${Date.now()}`,
-                pizzaId: recommendedPizza.pizzaId,
-                name: recommendedPizza.pizzaName,
-                imageUrl: recommendedPizza.imageUrl,
-                price: Number(recommendedPizza.unitPrice || 0),
-                quantity: 1,
-                sizeId: recommendedPizza.sizeId,
-                sizeName: recommendedPizza.sizeName,
-                doughId: recommendedPizza.doughId,
-                doughName: recommendedPizza.doughName,
-                toppingIds: toppings.map(t => t.id),
-                toppingNames: toppings.map(t => t.name)
-            };
-
-            localStorage.setItem(
-                CART_STORAGE_KEY,
-                JSON.stringify([...currentCart, cartItem])
-            );
-
+            await addOrderItemsToCart([recommendedPizza], true);
             alert("Pizza ajoutée au panier avec succès !");
             navigate("/menu");
-
         } catch (err) {
             console.error("ERREUR RE-ORDER :", err);
-            alert("Impossible d'ajouter cette pizza au panier.");
+            alert(err.message || "Impossible d'ajouter cette pizza au panier.");
         }
     };
 

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import {
@@ -93,7 +92,9 @@ function Dashboard() {
           setStats({
             pizzas: pizzaList.length,
             orders: orderList.length,
-            users: userList.length,
+            users: userList.filter((user) =>
+              String(user.role || "").toUpperCase().endsWith("CLIENT")
+            ).length,
             revenue,
           });
 

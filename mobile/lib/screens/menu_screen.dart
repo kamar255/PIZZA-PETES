@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../config/api_config.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
 import '../state/cart.dart';
@@ -8,8 +11,10 @@ import '../widgets/cart_button.dart';
 import 'cart_screen.dart';
 import 'compose_screen.dart';
 import 'favorites_screen.dart';
+import 'notifications_screen.dart';
 import 'order_history_screen.dart';
 import 'orders_screen.dart';
+import 'surprise_screen.dart';
 
 class MenuScreen extends StatefulWidget {
   final Cart cart;
@@ -30,10 +35,58 @@ class _MenuScreenState extends State<MenuScreen> {
 
   late Future<List<Pizza>> _pizzasFuture;
 
+  Timer? _notificationTimer;
+  int _unreadCount = 0;
+
   @override
   void initState() {
     super.initState();
     _pizzasFuture = _apiService.getPizzas();
+
+    // Notifications : première lecture puis rafraîchissement automatique
+    _loadUnreadCount();
+    _notificationTimer = Timer.periodic(
+      const Duration(seconds: 30),
+          (_) => _loadUnreadCount(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _notificationTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadUnreadCount() async {
+    try {
+      final count = await _apiService.getUnreadNotificationsCount();
+
+      if (!mounted) return;
+
+      setState(() => _unreadCount = count);
+    } catch (_) {
+      // Pas de connexion ou session expirée : on ignore silencieusement
+    }
+  }
+
+  void _openSurprise() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SurpriseScreen(cart: widget.cart),
+      ),
+    );
+  }
+
+  Future<void> _openNotifications() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const NotificationsScreen(),
+      ),
+    );
+
+    _loadUnreadCount();
   }
 
   void _reloadPizzas() {
@@ -56,7 +109,7 @@ class _MenuScreenState extends State<MenuScreen> {
         ? imagePath
         : '/$imagePath';
 
-    return Uri.parse('http://10.0.2.2:5173')
+    return Uri.parse(ApiConfig.imageBaseUrl)
         .resolve(path)
         .toString();
   }
@@ -269,6 +322,46 @@ class _MenuScreenState extends State<MenuScreen> {
                       ),
                     ],
                   ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: _openSurprise,
+                        icon: const Icon(Icons.casino),
+                        label: const Text('Surprise me'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _openNotifications,
+                        icon: Badge(
+                          label: Text('$_unreadCount'),
+                          isLabelVisible: _unreadCount > 0,
+                          child: const Icon(Icons.notifications),
+                        ),
+                        label: const Text('Notifications'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          side: const BorderSide(color: AppColors.primary),
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 25),
                 const Text(

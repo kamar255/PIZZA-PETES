@@ -1,4 +1,3 @@
-
 import { Link, useNavigate } from "react-router-dom";
 import { Heart, RefreshCw, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -57,12 +56,12 @@ function FavoriteOrders() {
     };
 
     // Recommander une commande favorite
-    const reorder = (order) => {
+    const reorder = async (order) => {
         try {
-            addOrderItemsToCart(order.items || []);
+            await addOrderItemsToCart(order.items || []);
             navigate("/menu");
-        } catch {
-            setError("Impossible d'ajouter cette commande au panier.");
+        } catch (err) {
+            setError(err.message || "Impossible d'ajouter cette commande au panier.");
         }
     };
 

@@ -1,5 +1,6 @@
-
 import { Menu, UserCircle } from "lucide-react";
+
+import { useLocation } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
 
@@ -7,11 +8,23 @@ import NotificationBell from "../notification/NotificationBell";
 
 import "./AdminNavbar.css";
 
+// Titre affiché selon la page
+const PAGE_TITLES = {
+  "/admin/pizzas": "Gestion des pizzas",
+  "/admin/sizes": "Gestion des tailles",
+  "/admin/doughs": "Gestion des pâtes",
+  "/admin/toppings": "Gestion des garnitures",
+  "/admin/orders": "Gestion des commandes",
+  "/admin/users": "Gestion des utilisateurs",
+};
+
 function AdminNavbar({
-  title = "Tableau de bord",
+  title,
   onMenuClick,
 }) {
   const { user } = useAuth();
+  const { pathname } = useLocation();
+  const pageTitle = title || PAGE_TITLES[pathname] || "Tableau de bord";
 
   const fullName = [
     user?.firstName,
@@ -44,7 +57,7 @@ function AdminNavbar({
 
         <div className="admin-navbar-title">
 
-          <h2>{title}</h2>
+          <h2>{pageTitle}</h2>
 
           <span>
             Bienvenue dans votre espace de gestion

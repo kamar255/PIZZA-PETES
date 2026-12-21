@@ -1,3 +1,4 @@
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 
@@ -16,17 +17,34 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
   late Future<List<Order>> _ordersFuture;
 
+  Timer? _timer;
+
   @override
   void initState() {
     super.initState();
     _ordersFuture = _apiService.getMyOrders();
+    // PP19.8 : actualiser les statuts toutes les 30 secondes
+    _timer = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => _refreshOrders(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
   Future<void> _refreshOrders() async {
     setState(() {
       _ordersFuture = _apiService.getMyOrders();
     });
-    await _ordersFuture;
+    try {
+      await _ordersFuture;
+    } catch (_) {
+      // L'erreur est affichée par le FutureBuilder
+    }
   }
 
   String _statusLabel(String status) {
@@ -84,14 +102,20 @@ class _OrdersScreenState extends State<OrdersScreen> {
         title: const Text('Mes commandes'),
         backgroundColor: Colors.deepOrange,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            onPressed: _refreshOrders,
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Actualiser',
+          ),
+        ],
       ),
       body: FutureBuilder<List<Order>>(
         future: _ordersFuture,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+          if (snapshot.connectionState == ConnectionState.waiting &&
+              !snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
@@ -130,11 +154,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
               child: ListView(
                 children: const [
                   SizedBox(height: 150),
-                  Icon(
-                    Icons.receipt_long,
-                    size: 65,
-                    color: Colors.grey,
-                  ),
+                  Icon(Icons.receipt_long, size: 65, color: Colors.grey),
                   SizedBox(height: 15),
                   Center(
                     child: Text('Vous n’avez aucune commande pour le moment.'),
@@ -162,8 +182,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
                               'Commande #${order.id}',

@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { UserPlus } from "lucide-react";
 
@@ -154,7 +153,7 @@ function RegisterForm({
           name="password"
           value={formData.password}
           onChange={handleChange}
-          placeholder="Minimum 6 caractères"
+          placeholder="8 caractères minimum, avec une lettre et un chiffre"
           required
           disabled={loading}
         />

@@ -1,4 +1,3 @@
-
 package com.pizzapetes.service;
 
 import com.pizzapetes.entity.Pizza;
@@ -48,7 +47,9 @@ public class PizzaService {
         pizza.setPrice(pizzaDetails.getPrice());
         pizza.setImageUrl(pizzaDetails.getImageUrl());
         pizza.setCategory(pizzaDetails.getCategory());
-        pizza.setToppings(pizzaDetails.getToppings());
+        if (pizzaDetails.getToppings() != null) {
+            pizza.setToppings(pizzaDetails.getToppings());
+        }
         pizza.setAvailable(pizzaDetails.isAvailable());
 
         return pizzaRepository.save(pizza);

@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import {
   RefreshCw,
@@ -8,13 +7,25 @@ import {
   User,
   Truck,
   AlertCircle,
-  CheckCircle
+  CheckCircle,
+  LogOut
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
 
 import orderService from "../../services/orderService";
 import "./MesLivraisons.css";
 
 function MesLivraisons() {
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+
+  // Déconnexion du livreur
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
+
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -180,18 +191,29 @@ useEffect(() => {
           </p>
         </div>
 
-        <button
-          className="deliveries-refresh"
-          onClick={() => fetchDeliveries(true)}
-          disabled={refreshing || loading}
-        >
-          <RefreshCw
-            size={17}
-            className={refreshing ? "spinning" : ""}
-          />
+        <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+          <button
+            className="deliveries-refresh"
+            onClick={() => fetchDeliveries(true)}
+            disabled={refreshing || loading}
+          >
+            <RefreshCw
+              size={17}
+              className={refreshing ? "spinning" : ""}
+            />
 
-          {refreshing ? "Actualisation..." : "Actualiser"}
-        </button>
+            {refreshing ? "Actualisation..." : "Actualiser"}
+          </button>
+
+          <button
+            type="button"
+            className="deliveries-refresh"
+            onClick={handleLogout}
+          >
+            <LogOut size={17} />
+            Déconnexion
+          </button>
+        </div>
       </header>
 
       {/* STATISTIQUES */}
@@ -359,6 +381,13 @@ useEffect(() => {
                     <span>
                       {item.quantity} × {item.pizzaName}
                       {item.sizeName ? ` (${item.sizeName})` : ""}
+                      <br />
+                      Pâte : {item.doughName || "Non précisée"}
+                      <br />
+                      Garnitures :{" "}
+                      {item.toppings?.length > 0
+                        ? item.toppings.map((t) => t.name).join(", ")
+                        : "aucune"}
                     </span>
                   </div>
                 ))}

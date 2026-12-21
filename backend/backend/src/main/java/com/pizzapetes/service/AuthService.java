@@ -209,8 +209,7 @@ public class AuthService {
         System.out.println("Lien de réinitialisation : "
                 + "http://localhost:5173/reset-password?token=" + token);
 
-        // Le jeton est renvoyé pour permettre la démonstration sans e-mail
-        return Map.of("message", message, "resetToken", token);
+        return Map.of("message", message);
     }
 
     @Transactional
@@ -245,7 +244,7 @@ public class AuthService {
                 ? user.getRole().getName().name()
                 : "CLIENT";
 
-        return new UserDTO(
+        UserDTO dto = new UserDTO(
                 user.getId(),
                 user.getFirstName(),
                 user.getLastName(),
@@ -254,5 +253,7 @@ public class AuthService {
                 roleName,
                 user.isEnabled()
         );
+        dto.setAddress(user.getAddress());
+        return dto;
     }
 }

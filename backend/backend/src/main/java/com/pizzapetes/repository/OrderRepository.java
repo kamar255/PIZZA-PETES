@@ -1,10 +1,11 @@
-
 package com.pizzapetes.repository;
 
 import com.pizzapetes.entity.CustomerOrder;
 import com.pizzapetes.enums.OrderStatus;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,7 +14,9 @@ import java.util.List;
 public interface OrderRepository extends JpaRepository<CustomerOrder, Long> {
 
     // Récupérer les commandes d'un utilisateur
-    List<CustomerOrder> findByUserId(Long userId);
+    @Query("select o from CustomerOrder o where o.user.id = :userId "
+            + "order by o.orderDate desc")
+    List<CustomerOrder> findByUserId(@Param("userId") Long userId);
 
     // Récupérer les commandes selon leur statut
     List<CustomerOrder> findByStatus(OrderStatus status);

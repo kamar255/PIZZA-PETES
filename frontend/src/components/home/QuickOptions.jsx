@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import orderService from "../../services/orderService";
-import { addOrderItemsToCart } from "../../utils/cart";
+import { addOrderItemsToCart, CART_STORAGE_KEY } from "../../utils/cart";
 import FavoritePickerModal from "./FavoritePickerModal";
 import "./QuickOptions.css";
 
@@ -15,12 +15,15 @@ function QuickOptions() {
   const [pickerOpen, setPickerOpen] = useState(false);
 
   // Ajouter une commande favorite au panier puis ouvrir le menu
-  const reorderFavoriteOrder = (order) => {
+  const reorderFavoriteOrder = async (order) => {
     try {
-      addOrderItemsToCart(order.items || []);
+      await addOrderItemsToCart(order.items || []);
       navigate("/menu");
-    } catch {
-      setFavoriteMessage("Impossible d'ajouter cette commande au panier.");
+    } catch (err) {
+      setPickerOpen(false);
+      setFavoriteMessage(
+        err.message || "Impossible d'ajouter cette commande au panier."
+      );
     }
   };
 
@@ -42,7 +45,7 @@ function QuickOptions() {
 
       // 1 seule commande favorite : on la recommande directement
       if (list.length === 1) {
-        reorderFavoriteOrder(list[0]);
+        await reorderFavoriteOrder(list[0]);
         return;
       }
 
@@ -55,13 +58,15 @@ function QuickOptions() {
 
       // Aucune commande favorite : pizza la plus commandée
       const favorite = await orderService.getFavoritePizza();
-      addOrderItemsToCart([favorite], true);
+      await addOrderItemsToCart([favorite], true);
       navigate("/menu");
     } catch (err) {
       setFavoriteMessage(
         err.response?.status === 404
           ? "Aucune favorite : ajoutez une commande à vos favoris depuis l'historique."
-          : "Impossible de récupérer vos favoris."
+          : err.response
+            ? "Impossible de récupérer vos favoris."
+            : err.message
       );
     } finally {
       setFavoriteLoading(false);
@@ -69,6 +74,17 @@ function QuickOptions() {
   };
 
   const handleCustomize = () => {
+    // Prévenir avant de vider un panier non vide
+    const savedCart = localStorage.getItem(CART_STORAGE_KEY);
+
+    if (
+      savedCart &&
+      savedCart !== "[]" &&
+      !window.confirm("Commencer une nouvelle commande ? Votre panier sera vidé.")
+    ) {
+      return;
+    }
+
     navigate("/menu", {
       state: { newOrder: true }
     });

@@ -379,6 +379,14 @@ class OrderDetailsScreen extends StatelessWidget {
             ),
           ],
 
+          const SizedBox(height: 5),
+          Text(
+            item.toppings.isEmpty
+                ? 'Garnitures : aucune'
+                : 'Garnitures : ${item.toppings.map((t) => t.name).join(', ')}',
+            style: const TextStyle(color: AppColors.text, fontSize: 13),
+          ),
+
           const SizedBox(height: 8),
 
           Text(

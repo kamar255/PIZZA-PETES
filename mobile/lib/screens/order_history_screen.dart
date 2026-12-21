@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+import '../config/api_config.dart';
 
 import '../utils.dart';
 import '../services/api_service.dart';
@@ -19,6 +22,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
   bool isLoading = true;
   String? errorMessage;
+  Set<int> favoriteIds = {};
 
   @override
   void initState() {
@@ -35,11 +39,13 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
     try {
       final result = await _apiService.getMyOrders();
+      final favorites = await _apiService.getFavoriteOrders();
 
       if (!mounted) return;
 
       setState(() {
         orders = result;
+        favoriteIds = favorites.map((order) => order.id).toSet();
         isLoading = false;
       });
     } catch (e) {
@@ -49,6 +55,32 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
         errorMessage = e.toString().replaceFirst('Exception: ', '');
         isLoading = false;
       });
+    }
+  }
+
+  // Ajouter ou retirer une commande des favoris
+  Future<void> toggleFavorite(int id) async {
+    final messenger = ScaffoldMessenger.of(context);
+
+    try {
+      final token = await _apiService.getToken();
+      final response = await http.patch(
+        Uri.parse('${ApiConfig.baseUrl}${ApiConfig.orders}/$id/favorite'),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (response.statusCode != 200) {
+        throw Exception('Erreur ${response.statusCode}');
+      }
+
+      if (!mounted) return;
+      setState(() {
+        if (!favoriteIds.remove(id)) favoriteIds.add(id);
+      });
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Impossible de modifier les favoris.')),
+      );
     }
   }
 
@@ -375,6 +407,26 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
             ),
 
             const SizedBox(height: 12),
+
+            // Bouton favori
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => toggleFavorite(order.id),
+                icon: Icon(
+                  favoriteIds.contains(order.id)
+                      ? Icons.favorite
+                      : Icons.favorite_border,
+                  size: 18,
+                ),
+                label: Text(
+                  favoriteIds.contains(order.id)
+                      ? 'Retirer des favoris'
+                      : 'Ajouter aux favoris',
+                ),
+                style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+              ),
+            ),
 
             // Bouton PP19.3
             Align(

@@ -1,4 +1,3 @@
-
 package com.pizzapetes.repository;
 
 import com.pizzapetes.entity.Notification;
@@ -16,4 +15,7 @@ public interface NotificationRepository
     List<Notification> findByUserIdAndReadFalseOrderByCreatedAtDesc(
             Long userId
     );
+
+    // Supprimer les notifications d'une commande
+    void deleteByOrderId(Long orderId);
 }

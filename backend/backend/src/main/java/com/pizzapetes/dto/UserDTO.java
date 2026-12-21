@@ -1,4 +1,3 @@
-
 package com.pizzapetes.dto;
 
 public class UserDTO {
@@ -97,5 +96,15 @@ public class UserDTO {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    private String address;
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
     }
 }
