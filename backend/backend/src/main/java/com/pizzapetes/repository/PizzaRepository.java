@@ -1,18 +1,16 @@
-
 package com.pizzapetes.repository;
 
 import com.pizzapetes.entity.Pizza;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
-@Repository
 public interface PizzaRepository extends JpaRepository<Pizza, Long> {
 
-    List<Pizza> findByAvailableTrue();
-
-    List<Pizza> findByNameContainingIgnoreCase(String name);
+    Optional<Pizza> findByName(String name);
 
     boolean existsByNameIgnoreCase(String name);
+
+    List<Pizza> findByAvailableTrue();
 }

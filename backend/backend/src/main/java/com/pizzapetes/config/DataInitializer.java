@@ -1,3 +1,4 @@
+
 package com.pizzapetes.config;
 
 import com.pizzapetes.entity.Role;
@@ -24,8 +25,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Configuration
 public class DataInitializer {
@@ -45,14 +44,14 @@ public class DataInitializer {
 
         return args -> {
 
-            // 1. Créer les rôles
+            // 1. CREER LES ROLES
             for (RoleName name : RoleName.values()) {
                 if (!roleRepository.existsByName(name)) {
                     roleRepository.save(new Role(name));
                 }
             }
 
-            // 2. Créer le compte administrateur
+            // 2. CREER LE COMPTE ADMINISTRATEUR
             if (!userRepository.existsByEmail("kamar@gmail.com")) {
 
                 User admin = new User();
@@ -73,7 +72,7 @@ public class DataInitializer {
                 userRepository.save(admin);
             }
 
-            // 3. Créer le compte livreur
+            // 3. CREER LE COMPTE LIVREUR
             if (!userRepository.existsByEmail(
                     "livreur@pizzapetes.com")) {
 
@@ -95,12 +94,16 @@ public class DataInitializer {
                 userRepository.save(livreur);
             }
 
-            // 4. Ajouter les pizzas originales
+            // 4. INITIALISER LES PIZZAS
             seedPizzas(pizzaRepository);
 
-            // 5. Ajouter les tailles, pâtes et garnitures
+            // 5. INITIALISER LES TAILLES
             seedSizes(sizeRepository);
+
+            // 6. INITIALISER LES PATES
             seedDoughs(doughRepository);
+
+            // 7. INITIALISER LES GARNITURES
             seedToppings(toppingRepository);
         };
     }
@@ -254,36 +257,37 @@ public class DataInitializer {
                         "/images/pizzas/Saumon.jpg")
         );
 
-        // Récupérer les noms déjà présents
-        Set<String> existingNames = pizzaRepository.findAll()
-                .stream()
-                .map(p -> p.getName())
-                .collect(Collectors.toSet());
+        int added = 0;
+        int updated = 0;
 
-        // Ajouter uniquement les pizzas manquantes
-        List<Pizza> missingPizzas = pizzas.stream()
-                .filter(p -> !existingNames.contains(p.getName()))
-                .toList();
+        // AJOUTER OU METTRE A JOUR LES PIZZAS
+        for (Pizza pizza : pizzas) {
 
-        if (!missingPizzas.isEmpty()) {
-            pizzaRepository.saveAll(missingPizzas);
+            Pizza existingPizza = pizzaRepository
+                    .findByName(pizza.getName())
+                    .orElse(null);
+
+            if (existingPizza == null) {
+
+                pizzaRepository.save(pizza);
+                added++;
+
+            } else {
+
+                // Mettre a jour uniquement l'image
+                existingPizza.setImageUrl(pizza.getImageUrl());
+
+                pizzaRepository.save(existingPizza);
+                updated++;
+            }
         }
 
-        System.out.println(
-                "===================================="
-        );
-        System.out.println(
-                "PIZZAS ORIGINALES : " + pizzas.size()
-        );
-        System.out.println(
-                "PIZZAS AJOUTEES : " + missingPizzas.size()
-        );
-        System.out.println(
-                "TOTAL EN BASE : " + pizzaRepository.count()
-        );
-        System.out.println(
-                "===================================="
-        );
+        System.out.println("====================================");
+        System.out.println("PIZZAS ORIGINALES : " + pizzas.size());
+        System.out.println("PIZZAS AJOUTEES : " + added);
+        System.out.println("PIZZAS MISES A JOUR : " + updated);
+        System.out.println("TOTAL EN BASE : " + pizzaRepository.count());
+        System.out.println("====================================");
     }
 
     // ==========================================
@@ -311,12 +315,12 @@ public class DataInitializer {
         return pizza;
     }
 
-
     // ==========================================
     // INITIALISATION DES TAILLES
     // ==========================================
 
     private void seedSizes(SizeRepository repository) {
+
         List<Size> items = List.of(
                 new Size("Petite", "Format individuel", BigDecimal.ZERO),
                 new Size("Moyenne", "Format classique", BigDecimal.valueOf(5)),
@@ -328,6 +332,7 @@ public class DataInitializer {
                 repository.save(item);
             }
         }
+
         System.out.println("Tailles disponibles : " + repository.count());
     }
 
@@ -336,6 +341,7 @@ public class DataInitializer {
     // ==========================================
 
     private void seedDoughs(DoughRepository repository) {
+
         List<Dough> items = List.of(
                 new Dough("Classique", "Pâte traditionnelle", BigDecimal.ZERO),
                 new Dough("Fine", "Pâte fine et croustillante", BigDecimal.ONE),
@@ -348,6 +354,7 @@ public class DataInitializer {
                 repository.save(item);
             }
         }
+
         System.out.println("Types de pâte disponibles : " + repository.count());
     }
 
@@ -356,6 +363,7 @@ public class DataInitializer {
     // ==========================================
 
     private void seedToppings(ToppingRepository repository) {
+
         List<Topping> items = List.of(
                 new Topping("Mozzarella", "Fromage mozzarella", BigDecimal.valueOf(3)),
                 new Topping("Jambon", "Jambon", BigDecimal.valueOf(3)),
@@ -384,7 +392,7 @@ public class DataInitializer {
                 repository.save(item);
             }
         }
+
         System.out.println("Garnitures disponibles : " + repository.count());
     }
-
 }
