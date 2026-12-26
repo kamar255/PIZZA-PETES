@@ -1,4 +1,3 @@
-
 package com.pizzapetes.config;
 
 import com.pizzapetes.entity.Role;
@@ -38,31 +37,25 @@ public class DataInitializer {
             DoughRepository doughRepository,
             ToppingRepository toppingRepository,
             PasswordEncoder passwordEncoder,
-
             @Value("${livreur.password}") String livreurPassword,
             @Value("${admin.password}") String adminPassword) {
 
         return args -> {
 
-            // 1. CREER LES ROLES
             for (RoleName name : RoleName.values()) {
                 if (!roleRepository.existsByName(name)) {
                     roleRepository.save(new Role(name));
                 }
             }
 
-            // 2. CREER LE COMPTE ADMINISTRATEUR
             if (!userRepository.existsByEmail("kamar@gmail.com")) {
 
                 User admin = new User();
-
                 admin.setFirstName("Kamar");
                 admin.setLastName("Admin");
                 admin.setEmail("kamar@gmail.com");
                 admin.setPhone("20000001");
-                admin.setPassword(
-                        passwordEncoder.encode(adminPassword)
-                );
+                admin.setPassword(passwordEncoder.encode(adminPassword));
 
                 admin.setRole(
                         roleRepository.findByName(RoleName.ADMIN)
@@ -72,19 +65,14 @@ public class DataInitializer {
                 userRepository.save(admin);
             }
 
-            // 3. CREER LE COMPTE LIVREUR
-            if (!userRepository.existsByEmail(
-                    "livreur@pizzapetes.com")) {
+            if (!userRepository.existsByEmail("livreur@pizzapetes.com")) {
 
                 User livreur = new User();
-
                 livreur.setFirstName("Livreur");
                 livreur.setLastName("Pizza Pete's");
                 livreur.setEmail("livreur@pizzapetes.com");
                 livreur.setPhone("20000000");
-                livreur.setPassword(
-                        passwordEncoder.encode(livreurPassword)
-                );
+                livreur.setPassword(passwordEncoder.encode(livreurPassword));
 
                 livreur.setRole(
                         roleRepository.findByName(RoleName.LIVREUR)
@@ -94,173 +82,153 @@ public class DataInitializer {
                 userRepository.save(livreur);
             }
 
-            // 4. INITIALISER LES PIZZAS
             seedPizzas(pizzaRepository);
-
-            // 5. INITIALISER LES TAILLES
             seedSizes(sizeRepository);
-
-            // 6. INITIALISER LES PATES
             seedDoughs(doughRepository);
-
-            // 7. INITIALISER LES GARNITURES
             seedToppings(toppingRepository);
         };
     }
-
-    // ==========================================
-    // INITIALISATION DES 22 PIZZAS
-    // ==========================================
 
     private void seedPizzas(PizzaRepository pizzaRepository) {
 
         List<Pizza> pizzas = List.of(
 
-                // PIZZAS CLASSIQUES
-
                 createPizza("Margherita",
                         "Sauce tomate, mozzarella et basilic frais.",
                         "Sauce tomate, Mozzarella, Basilic",
-                        "Classiques", 18,
+                        "Classiques", 14,
                         "/images/pizzas/Margherita.jpg"),
 
                 createPizza("Regina",
                         "Sauce tomate, mozzarella, jambon et champignons.",
                         "Sauce tomate, Mozzarella, Jambon, Champignons",
-                        "Classiques", 22,
+                        "Classiques", 17,
                         "/images/pizzas/Regina.jpg"),
 
                 createPizza("4 Saisons",
                         "Jambon, champignons, artichauts et olives sur base tomate.",
                         "Sauce tomate, Mozzarella, Jambon, Champignons, Artichauts, Olives",
-                        "Classiques", 25,
+                        "Classiques", 19,
                         "/images/pizzas/4 Saisons.jpg"),
 
                 createPizza("Pepperoni",
                         "Sauce tomate, mozzarella et tranches de pepperoni.",
                         "Sauce tomate, Mozzarella, Pepperoni",
-                        "Classiques", 23,
+                        "Classiques", 18,
                         "/images/pizzas/Pepperoni.jpg"),
-
-                // PIZZAS AU POULET
 
                 createPizza("Chicken BBQ",
                         "Poulet grillé, sauce barbecue et mozzarella.",
                         "Poulet, Sauce barbecue, Mozzarella, Oignons",
-                        "Poulet", 25,
+                        "Poulet", 19,
                         "/images/pizzas/Chicken BBQ.jpg"),
 
                 createPizza("Chicken Mushroom",
                         "Poulet, champignons frais et crème légère.",
                         "Poulet, Champignons, Crème, Mozzarella",
-                        "Poulet", 24,
+                        "Poulet", 18,
                         "/images/pizzas/Chicken Mushroom.jpg"),
 
                 createPizza("Chicken Spicy",
                         "Poulet épicé, poivrons et mozzarella.",
                         "Poulet épicé, Poivrons, Mozzarella",
-                        "Poulet", 24,
+                        "Poulet", 18,
                         "/images/pizzas/Chicken Spicy.jpg"),
 
                 createPizza("Chicken Curry",
                         "Poulet au curry, oignons et mozzarella.",
                         "Poulet, Curry, Oignons, Mozzarella",
-                        "Poulet", 24,
+                        "Poulet", 18,
                         "/images/pizzas/Chicken Curry.jpg"),
-
-                // PIZZAS AU FROMAGE
 
                 createPizza("4 Fromages",
                         "Mozzarella, emmental, chèvre et bleu.",
                         "Mozzarella, Emmental, Chèvre, Bleu",
-                        "Fromage", 26,
+                        "Fromage", 22,
                         "/images/pizzas/4 Fromages.jpg"),
 
                 createPizza("Cheese Lovers",
                         "Un mélange généreux de fromages fondants.",
                         "Mozzarella, Cheddar, Emmental, Parmesan",
-                        "Fromage", 27,
+                        "Fromage", 22,
                         "/images/pizzas/Cheese Lovers.jpg"),
 
                 createPizza("Chèvre Miel",
                         "Fromage de chèvre, miel et noix.",
                         "Chèvre, Miel, Noix, Mozzarella",
-                        "Fromage", 26,
+                        "Fromage", 21,
                         "/images/pizzas/Chèvre Miel.jpg"),
-
-                // AUTRES PIZZAS
 
                 createPizza("Forestière",
                         "Champignons de saison, crème et mozzarella.",
                         "Champignons, Crème, Mozzarella, Persil",
-                        "Végétariennes", 24,
+                        "Végétariennes", 17,
                         "/images/pizzas/Forestière.jpg"),
 
                 createPizza("Meat Lovers",
                         "Viande hachée, merguez, pepperoni et jambon.",
                         "Viande hachée, Merguez, Pepperoni, Jambon",
-                        "Viande", 29,
+                        "Viande", 23,
                         "/images/pizzas/Meat Lovers.jpg"),
 
                 createPizza("Merguez",
                         "Merguez grillée, poivrons et mozzarella.",
                         "Merguez, Poivrons, Mozzarella",
-                        "Viande", 25,
+                        "Viande", 19,
                         "/images/pizzas/Merguez.jpg"),
 
                 createPizza("Bolognaise",
                         "Sauce bolognaise maison, oignons et mozzarella.",
                         "Sauce bolognaise, Oignons, Mozzarella",
-                        "Viande", 24,
+                        "Viande", 18,
                         "/images/pizzas/Bolognaise.jpg"),
 
                 createPizza("Texas",
                         "Bœuf, sauce barbecue, oignons et mozzarella.",
                         "Bœuf, Sauce barbecue, Oignons, Mozzarella",
-                        "Viande", 28,
+                        "Viande", 22,
                         "/images/pizzas/Texas.jpg"),
 
                 createPizza("Végétarienne",
                         "Poivrons, champignons, oignons, olives et tomates.",
                         "Poivrons, Champignons, Oignons, Olives, Tomates",
-                        "Végétariennes", 21,
+                        "Végétariennes", 16,
                         "/images/pizzas/Végétarienne.jpg"),
 
                 createPizza("Méditerranéenne",
                         "Légumes grillés, olives, feta et herbes.",
                         "Légumes grillés, Olives, Feta, Herbes",
-                        "Végétariennes", 23,
+                        "Végétariennes", 18,
                         "/images/pizzas/Méditerranéenne.jpg"),
 
                 createPizza("Tunisienne",
                         "Thon, olives, câpres, œuf et harissa.",
                         "Thon, Olives, Câpres, Œuf, Harissa",
-                        "Spéciales", 25,
+                        "Spéciales", 19,
                         "/images/pizzas/Tunisienne.jpg"),
 
                 createPizza("Seafood",
                         "Fruits de mer, ail et mozzarella.",
                         "Fruits de mer, Ail, Mozzarella",
-                        "Poisson", 29,
+                        "Poisson", 25,
                         "/images/pizzas/Seafood.jpg"),
 
                 createPizza("Burrata",
                         "Burrata crémeuse, tomates cerises et roquette.",
                         "Burrata, Tomates cerises, Roquette",
-                        "Spéciales", 30,
+                        "Spéciales", 25,
                         "/images/pizzas/Burrata.jpg"),
 
                 createPizza("Saumon",
                         "Saumon fumé, crème fraîche et citron.",
                         "Saumon fumé, Crème fraîche, Citron, Mozzarella",
-                        "Poisson", 30,
+                        "Poisson", 25,
                         "/images/pizzas/Saumon.jpg")
         );
 
         int added = 0;
         int updated = 0;
 
-        // AJOUTER OU METTRE A JOUR LES PIZZAS
         for (Pizza pizza : pizzas) {
 
             Pizza existingPizza = pizzaRepository
@@ -268,14 +236,15 @@ public class DataInitializer {
                     .orElse(null);
 
             if (existingPizza == null) {
-
                 pizzaRepository.save(pizza);
                 added++;
-
             } else {
-
-                // Mettre a jour uniquement l'image
+                existingPizza.setDescription(pizza.getDescription());
+                existingPizza.setToppings(pizza.getToppings());
+                existingPizza.setCategory(pizza.getCategory());
+                existingPizza.setPrice(pizza.getPrice());
                 existingPizza.setImageUrl(pizza.getImageUrl());
+                existingPizza.setAvailable(true);
 
                 pizzaRepository.save(existingPizza);
                 updated++;
@@ -289,10 +258,6 @@ public class DataInitializer {
         System.out.println("TOTAL EN BASE : " + pizzaRepository.count());
         System.out.println("====================================");
     }
-
-    // ==========================================
-    // CREATION D'UNE PIZZA
-    // ==========================================
 
     private Pizza createPizza(
             String name,
@@ -315,81 +280,97 @@ public class DataInitializer {
         return pizza;
     }
 
-    // ==========================================
-    // INITIALISATION DES TAILLES
-    // ==========================================
-
     private void seedSizes(SizeRepository repository) {
 
         List<Size> items = List.of(
                 new Size("Petite", "Format individuel", BigDecimal.ZERO),
-                new Size("Moyenne", "Format classique", BigDecimal.valueOf(5)),
-                new Size("Grande", "Format familial", BigDecimal.valueOf(10))
+                new Size("Moyenne", "Format classique", BigDecimal.valueOf(3)),
+                new Size("Grande", "Format familial", BigDecimal.valueOf(6))
         );
 
         for (Size item : items) {
-            if (!repository.existsByNameIgnoreCase(item.getName())) {
+
+            Size existing = repository
+                    .findByNameIgnoreCase(item.getName())
+                    .orElse(null);
+
+            if (existing == null) {
                 repository.save(item);
+            } else {
+                existing.setDescription(item.getDescription());
+                existing.setExtraPrice(item.getExtraPrice());
+                repository.save(existing);
             }
         }
 
         System.out.println("Tailles disponibles : " + repository.count());
     }
 
-    // ==========================================
-    // INITIALISATION DES TYPES DE PATE
-    // ==========================================
-
     private void seedDoughs(DoughRepository repository) {
 
         List<Dough> items = List.of(
                 new Dough("Classique", "Pâte traditionnelle", BigDecimal.ZERO),
-                new Dough("Fine", "Pâte fine et croustillante", BigDecimal.ONE),
-                new Dough("Épaisse", "Pâte généreuse et moelleuse", BigDecimal.valueOf(2)),
-                new Dough("Complète", "Pâte à la farine complète", BigDecimal.valueOf(2))
+                new Dough("Fine", "Pâte fine et croustillante", new BigDecimal("0.500")),
+                new Dough("Épaisse", "Pâte généreuse et moelleuse", new BigDecimal("1.500")),
+                new Dough("Complète", "Pâte à la farine complète", new BigDecimal("1.500"))
         );
 
         for (Dough item : items) {
-            if (!repository.existsByNameIgnoreCase(item.getName())) {
+
+            Dough existing = repository
+                    .findByNameIgnoreCase(item.getName())
+                    .orElse(null);
+
+            if (existing == null) {
                 repository.save(item);
+            } else {
+                existing.setDescription(item.getDescription());
+                existing.setExtraPrice(item.getExtraPrice());
+                repository.save(existing);
             }
         }
 
         System.out.println("Types de pâte disponibles : " + repository.count());
     }
 
-    // ==========================================
-    // INITIALISATION DES GARNITURES
-    // ==========================================
-
     private void seedToppings(ToppingRepository repository) {
 
         List<Topping> items = List.of(
                 new Topping("Mozzarella", "Fromage mozzarella", BigDecimal.valueOf(3)),
-                new Topping("Jambon", "Jambon", BigDecimal.valueOf(3)),
+                new Topping("Jambon", "Jambon", new BigDecimal("2.500")),
                 new Topping("Champignons", "Champignons frais", BigDecimal.valueOf(2)),
                 new Topping("Pepperoni", "Tranches de pepperoni", BigDecimal.valueOf(3)),
-                new Topping("Poulet", "Poulet grillé", BigDecimal.valueOf(4)),
-                new Topping("Merguez", "Merguez grillée", BigDecimal.valueOf(4)),
-                new Topping("Thon", "Thon", BigDecimal.valueOf(4)),
-                new Topping("Olives", "Olives", BigDecimal.valueOf(2)),
-                new Topping("Poivrons", "Poivrons frais", BigDecimal.valueOf(2)),
-                new Topping("Oignons", "Oignons", BigDecimal.valueOf(1.5)),
+                new Topping("Poulet", "Poulet grillé", BigDecimal.valueOf(3)),
+                new Topping("Merguez", "Merguez grillée", BigDecimal.valueOf(3)),
+                new Topping("Thon", "Thon", BigDecimal.valueOf(3)),
+                new Topping("Olives", "Olives", new BigDecimal("1.500")),
+                new Topping("Poivrons", "Poivrons frais", new BigDecimal("1.500")),
+                new Topping("Oignons", "Oignons", BigDecimal.ONE),
                 new Topping("Chèvre", "Fromage de chèvre", BigDecimal.valueOf(3)),
                 new Topping("Parmesan", "Parmesan râpé", BigDecimal.valueOf(3)),
-                new Topping("Cheddar", "Fromage cheddar", BigDecimal.valueOf(3)),
-                new Topping("Feta", "Fromage feta", BigDecimal.valueOf(3)),
-                new Topping("Saumon fumé", "Saumon fumé", BigDecimal.valueOf(6)),
-                new Topping("Fruits de mer", "Mélange de fruits de mer", BigDecimal.valueOf(6)),
-                new Topping("Burrata", "Burrata crémeuse", BigDecimal.valueOf(6)),
-                new Topping("Roquette", "Roquette fraîche", BigDecimal.valueOf(2)),
-                new Topping("Maïs", "Maïs doux", BigDecimal.valueOf(1.5)),
-                new Topping("Œuf", "Œuf", BigDecimal.valueOf(2))
+                new Topping("Cheddar", "Fromage cheddar", new BigDecimal("2.500")),
+                new Topping("Feta", "Fromage feta", new BigDecimal("2.500")),
+                new Topping("Saumon fumé", "Saumon fumé", BigDecimal.valueOf(5)),
+                new Topping("Fruits de mer", "Mélange de fruits de mer", BigDecimal.valueOf(5)),
+                new Topping("Burrata", "Burrata crémeuse", BigDecimal.valueOf(5)),
+                new Topping("Roquette", "Roquette fraîche", new BigDecimal("1.500")),
+                new Topping("Maïs", "Maïs doux", new BigDecimal("1.500")),
+                new Topping("Œuf", "Œuf", new BigDecimal("1.500"))
         );
 
         for (Topping item : items) {
-            if (!repository.existsByNameIgnoreCase(item.getName())) {
+
+            Topping existing = repository
+                    .findByNameIgnoreCase(item.getName())
+                    .orElse(null);
+
+            if (existing == null) {
                 repository.save(item);
+            } else {
+                existing.setDescription(item.getDescription());
+                existing.setPrice(item.getPrice());
+                existing.setAvailable(true);
+                repository.save(existing);
             }
         }
 
