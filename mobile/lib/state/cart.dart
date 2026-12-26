@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../models/models.dart';
@@ -31,6 +30,9 @@ class CartItem {
 }
 
 class Cart extends ChangeNotifier {
+  /// Même limite que le serveur
+  static const int maxQuantity = 20;
+
   final List<CartItem> _items = [];
 
   List<CartItem> get items => List.unmodifiable(_items);
@@ -45,7 +47,8 @@ class Cart extends ChangeNotifier {
 
   bool get isEmpty => _items.isEmpty;
 
-  void addItem({
+  /// Retourne false si la limite est déjà atteinte.
+  bool addItem({
     required Pizza pizza,
     required PizzaSize size,
     required Dough dough,
@@ -67,6 +70,7 @@ class Cart extends ChangeNotifier {
     });
 
     if (existingIndex != -1) {
+      if (_items[existingIndex].quantity >= maxQuantity) return false;
       _items[existingIndex].quantity++;
     } else {
       _items.add(
@@ -80,10 +84,12 @@ class Cart extends ChangeNotifier {
     }
 
     notifyListeners();
+    return true;
   }
 
   void increaseQuantity(int index) {
     if (index < 0 || index >= _items.length) return;
+    if (_items[index].quantity >= maxQuantity) return;
 
     _items[index].quantity++;
     notifyListeners();

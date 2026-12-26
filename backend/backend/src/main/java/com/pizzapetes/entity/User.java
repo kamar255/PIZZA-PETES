@@ -44,6 +44,10 @@ public class User {
 
     private java.time.LocalDateTime resetTokenExpiry;
 
+    // Augmente à chaque réinitialisation : les anciens jetons deviennent invalides
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private int tokenVersion = 0;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "role_id")
     private Role role;
@@ -152,5 +156,13 @@ public class User {
 
     public void setState(String state) {
         this.state = state;
+    }
+
+    public int getTokenVersion() {
+        return tokenVersion;
+    }
+
+    public void setTokenVersion(int tokenVersion) {
+        this.tokenVersion = tokenVersion;
     }
 }

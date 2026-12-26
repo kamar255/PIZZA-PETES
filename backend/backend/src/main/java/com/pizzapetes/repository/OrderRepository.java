@@ -33,4 +33,7 @@ public interface OrderRepository extends JpaRepository<CustomerOrder, Long> {
             String orderType,
             OrderStatus status
     );
+
+    // Ce compte a-t-il déjà livré (ou livre-t-il) des commandes ?
+    boolean existsByDeliveryPersonId(Long deliveryPersonId);
 }

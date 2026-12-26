@@ -12,6 +12,9 @@ import {
 
 import "./CartSidebar.css";
 
+// Même limite que le serveur
+const MAX_QUANTITY = 20;
+
 function CartSidebar({
   cart = [],
   isOpen,
@@ -169,7 +172,7 @@ function CartSidebar({
                       type="button"
                       onClick={() => onIncrease?.(item.id)}
                       aria-label={`Augmenter la quantité de ${item.name}`}
-                      disabled={checkoutLoading}
+                      disabled={checkoutLoading || item.quantity >= MAX_QUANTITY}
                     >
                       <Plus size={15} />
                     </button>

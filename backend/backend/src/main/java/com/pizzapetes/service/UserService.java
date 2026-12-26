@@ -1,5 +1,9 @@
 package com.pizzapetes.service;
 
+import com.pizzapetes.dto.UserMapper;
+import com.pizzapetes.exception.BusinessException;
+import com.pizzapetes.exception.ResourceNotFoundException;
+import com.pizzapetes.util.EmailUtils;
 import com.pizzapetes.dto.UserDTO;
 import com.pizzapetes.entity.User;
 import com.pizzapetes.enums.OrderStatus;
@@ -39,7 +43,7 @@ public class UserService {
         return userRepository.findAll()
                 .stream()
                 .filter(user -> !user.getEmail().endsWith(DELETED_DOMAIN))
-                .map(this::convertToDTO)
+                .map(UserMapper::toDTO)
                 .collect(Collectors.toList());
     }
 
@@ -47,18 +51,18 @@ public class UserService {
     public UserDTO getUserById(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Utilisateur introuvable : " + id));
+                        new ResourceNotFoundException("Utilisateur introuvable : " + id));
 
-        return convertToDTO(user);
+        return UserMapper.toDTO(user);
     }
 
     @Transactional(readOnly = true)
     public UserDTO getUserByEmail(String email) {
-        User user = userRepository.findByEmail(email)
+        User user = userRepository.findByLogin(email)
                 .orElseThrow(() ->
-                        new RuntimeException("Utilisateur introuvable : " + email));
+                        new ResourceNotFoundException("Utilisateur introuvable : " + email));
 
-        return convertToDTO(user);
+        return UserMapper.toDTO(user);
     }
 
     // Modification d'un utilisateur par l'administrateur
@@ -66,18 +70,18 @@ public class UserService {
     public UserDTO updateUser(Long id, UserDTO userDTO) {
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Utilisateur introuvable : " + id));
+                        new ResourceNotFoundException("Utilisateur introuvable : " + id));
 
         validateEmail(userDTO.getEmail(), user);
 
         user.setFirstName(userDTO.getFirstName());
         user.setLastName(userDTO.getLastName());
-        user.setEmail(userDTO.getEmail());
+        user.setEmail(EmailUtils.normalize(userDTO.getEmail()));
         user.setPhone(userDTO.getPhone());
 
         User updatedUser = userRepository.save(user);
 
-        return convertToDTO(updatedUser);
+        return UserMapper.toDTO(updatedUser);
     }
 
     // Modification du profil de l'utilisateur connecté
@@ -86,13 +90,13 @@ public class UserService {
 
         User user = userRepository.findByEmail(authenticatedEmail)
                 .orElseThrow(() ->
-                        new RuntimeException("Utilisateur introuvable : " + authenticatedEmail));
+                        new ResourceNotFoundException("Utilisateur introuvable : " + authenticatedEmail));
 
         validateEmail(userDTO.getEmail(), user);
 
         user.setFirstName(userDTO.getFirstName());
         user.setLastName(userDTO.getLastName());
-        user.setEmail(userDTO.getEmail());
+        user.setEmail(EmailUtils.normalize(userDTO.getEmail()));
         user.setPhone(userDTO.getPhone());
 
         if (userDTO.getAddress() != null) {
@@ -101,7 +105,7 @@ public class UserService {
 
         User updatedUser = userRepository.save(user);
 
-        return convertToDTO(updatedUser);
+        return UserMapper.toDTO(updatedUser);
     }
 
     // Activation / désactivation d'un compte (administrateur)
@@ -109,28 +113,28 @@ public class UserService {
     public UserDTO updateUserStatus(Long id, boolean enabled) {
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Utilisateur introuvable : " + id));
+                        new ResourceNotFoundException("Utilisateur introuvable : " + id));
 
         if (!enabled && user.getRole() != null
                 && user.getRole().getName() == com.pizzapetes.enums.RoleName.ADMIN) {
-            throw new RuntimeException(
+            throw new BusinessException(
                     "La désactivation d'un compte administrateur est interdite.");
         }
 
         user.setEnabled(enabled);
 
-        return convertToDTO(userRepository.save(user));
+        return UserMapper.toDTO(userRepository.save(user));
     }
 
     @Transactional
     public void deleteUser(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Utilisateur introuvable : " + id));
+                        new ResourceNotFoundException("Utilisateur introuvable : " + id));
 
         if (user.getRole() != null
                 && user.getRole().getName() == RoleName.ADMIN) {
-            throw new RuntimeException(
+            throw new BusinessException(
                     "La suppression d'un compte administrateur est interdite.");
         }
 
@@ -141,19 +145,19 @@ public class UserService {
                         && order.getStatus() != OrderStatus.CANCELLED);
 
         if (hasActiveOrder) {
-            throw new RuntimeException(
+            throw new BusinessException(
                     "Ce client a une commande en cours : terminez-la ou annulez-la d'abord.");
         }
 
         notificationRepository.deleteAll(
                 notificationRepository.findByUserIdOrderByCreatedAtDesc(id));
 
-        if (orders.isEmpty()) {
+        if (orders.isEmpty() && !orderRepository.existsByDeliveryPersonId(id)) {
             userRepository.delete(user);
             return;
         }
 
-        // Le client a des commandes : on garde l'historique des ventes
+        // Compte lié à des commandes (client ou livreur) : on garde l'historique
         // et on efface ses données personnelles
         user.setFirstName("Utilisateur");
         user.setLastName("supprimé");
@@ -172,36 +176,20 @@ public class UserService {
     private void validateEmail(String email, User currentUser) {
 
         if (email == null || email.trim().isEmpty()) {
-            throw new RuntimeException("L'adresse email est obligatoire.");
+            throw new BusinessException("L'adresse email est obligatoire.");
         }
 
-        userRepository.findByEmail(email)
+        if (!EmailUtils.isValid(EmailUtils.normalize(email))) {
+            throw new BusinessException("Le format de l'adresse email est invalide.");
+        }
+
+        userRepository.findByLogin(EmailUtils.normalize(email))
                 .ifPresent(existingUser -> {
                     if (!existingUser.getId().equals(currentUser.getId())) {
-                        throw new RuntimeException(
+                        throw new BusinessException(
                                 "Cette adresse email est déjà utilisée."
                         );
                     }
                 });
-    }
-
-    // Conversion User vers UserDTO
-    private UserDTO convertToDTO(User user) {
-
-        String roleName = user.getRole() != null
-                ? user.getRole().getName().name()
-                : "CLIENT";
-
-        UserDTO dto = new UserDTO(
-                user.getId(),
-                user.getFirstName(),
-                user.getLastName(),
-                user.getEmail(),
-                user.getPhone(),
-                roleName,
-                user.isEnabled()
-        );
-        dto.setAddress(user.getAddress());
-        return dto;
     }
 }

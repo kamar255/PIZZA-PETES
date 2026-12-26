@@ -1,4 +1,3 @@
-
 package com.pizzapetes.entity;
 
 import com.pizzapetes.enums.OrderStatus;
@@ -34,6 +33,11 @@ public class CustomerOrder {
     private String deliveryAddress;
 
     private String orderType;
+
+    // Livreur qui a démarré la livraison
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "delivery_person_id")
+    private User deliveryPerson;
 
     // Commande marquée comme favorite par le client
     @Column(name = "favorite", columnDefinition = "boolean default false")
@@ -144,5 +148,13 @@ public class CustomerOrder {
                 addItem(item);
             }
         }
+    }
+
+    public User getDeliveryPerson() {
+        return deliveryPerson;
+    }
+
+    public void setDeliveryPerson(User deliveryPerson) {
+        this.deliveryPerson = deliveryPerson;
     }
 }

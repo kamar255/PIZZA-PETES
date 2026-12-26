@@ -1,4 +1,4 @@
-
+import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -17,7 +17,18 @@ import { useAuth } from "../../hooks/useAuth";
 
 
 import "./AdminSidebar.css";
-function AdminSidebar({ isOpen = true, onClose }) {
+function AdminSidebar() {
+  // Fermé par défaut : sur grand écran, le CSS l'affiche toujours
+  const [isOpen, setIsOpen] = useState(false);
+  const onClose = () => setIsOpen(false);
+
+  // Le bouton de la barre supérieure envoie cet événement
+  useEffect(() => {
+    const toggle = () => setIsOpen((open) => !open);
+    window.addEventListener("admin-menu-toggle", toggle);
+    return () => window.removeEventListener("admin-menu-toggle", toggle);
+  }, []);
+
   const navigate = useNavigate();
   const { logout } = useAuth();
 

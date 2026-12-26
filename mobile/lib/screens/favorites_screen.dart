@@ -152,14 +152,17 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
         );
       }
 
+      var limitReached = false;
+
       for (final cartItem in toAdd) {
         for (var i = 0; i < cartItem.quantity; i++) {
-          widget.cart.addItem(
+          final added = widget.cart.addItem(
             pizza: cartItem.pizza,
             size: cartItem.size,
             dough: cartItem.dough,
             toppings: cartItem.toppings,
           );
+          if (!added) limitReached = true;
         }
       }
 
@@ -167,9 +170,13 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Favorite ajoutée au panier.'),
-          duration: Duration(seconds: 2),
+        SnackBar(
+          content: Text(
+            limitReached
+                ? 'Panier limité à ${Cart.maxQuantity} pizzas identiques.'
+                : 'Favorite ajoutée au panier.',
+          ),
+          duration: const Duration(seconds: 2),
         ),
       );
     } catch (e) {

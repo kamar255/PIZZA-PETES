@@ -20,6 +20,9 @@ import "./Menu.css";
 
 const CART_STORAGE_KEY = "pizza-petes-cart";
 
+// Même limite que le serveur
+const MAX_QUANTITY = 20;
+
 function Menu() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -371,7 +374,9 @@ function Menu() {
   const increaseQuantity = (id) => {
     setCart((currentCart) =>
       currentCart.map((item) =>
-        item.id === id ? { ...item, quantity: item.quantity + 1 } : item
+        item.id === id
+          ? { ...item, quantity: Math.min(item.quantity + 1, MAX_QUANTITY) }
+          : item
       )
     );
   };

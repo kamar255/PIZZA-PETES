@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/models.dart';
@@ -97,7 +96,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
       return;
     }
 
-    widget.cart.addItem(
+    final added = widget.cart.addItem(
       pizza: widget.pizza,
       size: _selectedSize!,
       dough: _selectedDough!,
@@ -105,9 +104,13 @@ class _ComposeScreenState extends State<ComposeScreen> {
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Pizza ajoutée au panier !'),
-        backgroundColor: AppColors.success,
+      SnackBar(
+        content: Text(
+          added
+              ? 'Pizza ajoutée au panier !'
+              : 'Maximum ${Cart.maxQuantity} pizzas identiques.',
+        ),
+        backgroundColor: added ? AppColors.success : AppColors.primary,
       ),
     );
 

@@ -192,10 +192,8 @@ public class SecurityConfig {
 
                         // Notifications : utilisateurs authentifiés
                         .requestMatchers("/api/notifications/**")
-                        .hasAnyRole("CLIENT", "ADMIN")
+                        .hasAnyRole("CLIENT", "ADMIN", "LIVREUR")
 
-                        // Articles de commande : ADMIN
-                        .requestMatchers("/api/order-items/**").hasRole("ADMIN")
 
                         // Autres routes : authentification obligatoire
                         .anyRequest().authenticated()

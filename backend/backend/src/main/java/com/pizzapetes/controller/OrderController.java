@@ -124,9 +124,9 @@ public class OrderController {
 
     // Récupérer les commandes prêtes pour livraison
     @GetMapping("/delivery/ready")
-    public ResponseEntity<List<OrderDTO>> getReadyDeliveryOrders() {
+    public ResponseEntity<List<OrderDTO>> getReadyDeliveryOrders(Principal principal) {
         return ResponseEntity.ok(
-                orderService.getReadyDeliveryOrders()
+                orderService.getReadyDeliveryOrders(principal.getName())
         );
     }
 
@@ -134,9 +134,10 @@ public class OrderController {
     // Commencer la livraison
     @PatchMapping("/{id}/start-delivery")
     public ResponseEntity<OrderDTO> startDelivery(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            Principal principal) {
         return ResponseEntity.ok(
-                orderService.startDelivery(id)
+                orderService.startDelivery(id, principal.getName())
         );
     }
 
@@ -144,9 +145,10 @@ public class OrderController {
     // Marquer la commande comme livrée
     @PatchMapping("/{id}/complete-delivery")
     public ResponseEntity<OrderDTO> completeDelivery(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            Principal principal) {
         return ResponseEntity.ok(
-                orderService.completeDelivery(id)
+                orderService.completeDelivery(id, principal.getName())
         );
     }
 

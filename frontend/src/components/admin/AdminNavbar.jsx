@@ -18,10 +18,7 @@ const PAGE_TITLES = {
   "/admin/users": "Gestion des utilisateurs",
 };
 
-function AdminNavbar({
-  title,
-  onMenuClick,
-}) {
+function AdminNavbar({ title }) {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const pageTitle = title || PAGE_TITLES[pathname] || "Tableau de bord";
@@ -48,9 +45,8 @@ function AdminNavbar({
         <button
           type="button"
           className="admin-menu-toggle"
-          onClick={onMenuClick}
+          onClick={() => window.dispatchEvent(new Event("admin-menu-toggle"))}
           aria-label="Ouvrir le menu"
-          disabled={!onMenuClick}
         >
           <Menu size={23} />
         </button>

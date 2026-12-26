@@ -1,5 +1,6 @@
 package com.pizzapetes.service;
 
+import com.pizzapetes.dto.UserMapper;
 import com.pizzapetes.dto.CreateOrderRequest;
 import com.pizzapetes.dto.OrderDTO;
 import com.pizzapetes.dto.OrderItemDTO;
@@ -44,6 +45,8 @@ import java.util.Set;
 @Service
 @Transactional
 public class OrderService {
+
+    private static final int MAX_QUANTITY = 20;
 
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
@@ -144,6 +147,22 @@ public class OrderService {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
                         "La quantité doit être supérieure à zéro"
+                );
+            }
+
+            if (itemRequest.getQuantity() > MAX_QUANTITY) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "La quantité est limitée à " + MAX_QUANTITY + " par article"
+                );
+            }
+
+            if (itemRequest.getPizzaId() == null
+                    || itemRequest.getSizeId() == null
+                    || itemRequest.getDoughId() == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Pizza, taille et pâte sont obligatoires"
                 );
             }
 
@@ -296,7 +315,7 @@ public class OrderService {
                 String key = item.getPizzaId() + "-" + item.getSizeId()
                         + "-" + item.getDoughId() + "-"
                         + item.getToppings().stream()
-                                .map(ToppingDTO::getId).sorted().toList();
+                        .map(ToppingDTO::getId).sorted().toList();
 
                 grouped.putIfAbsent(key, item);
                 totals.merge(key,
@@ -415,7 +434,9 @@ public class OrderService {
     }
 
     // Récupérer les commandes prêtes pour livraison
-    public List<OrderDTO> getReadyDeliveryOrders() {
+    public List<OrderDTO> getReadyDeliveryOrders(String email) {
+
+        User current = findUser(email);
 
         // Commandes prêtes + commandes déjà en cours de livraison,
         // afin que le livreur puisse toujours cliquer sur « Livrée »
@@ -430,9 +451,52 @@ public class OrderService {
                         "DELIVERY", OrderStatus.OUT_FOR_DELIVERY)
         );
 
+        // Un livreur ne voit pas les livraisons démarrées par un collègue
         return orders.stream()
+                .filter(order -> !isAssignedToAnotherDriver(order, current))
                 .map(this::convertToDTO)
                 .toList();
+    }
+
+    private User findUser(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Utilisateur introuvable"
+                ));
+    }
+
+    private boolean isDriver(User user) {
+        return user.getRole() != null
+                && user.getRole().getName() == RoleName.LIVREUR;
+    }
+
+    private boolean isAssignedToAnotherDriver(CustomerOrder order, User current) {
+        User assigned = order.getDeliveryPerson();
+        return isDriver(current)
+                && assigned != null
+                && !assigned.getEmail().equalsIgnoreCase(current.getEmail());
+    }
+
+    // Prévenir les livreurs actifs
+    private void createDriverNotifications(CustomerOrder order, String message) {
+
+        for (User driver : userRepository.findByRole_Name(RoleName.LIVREUR)) {
+            if (driver.isEnabled()) {
+                createNotification(driver, order, message);
+            }
+        }
+    }
+
+    private void createNotification(User recipient, CustomerOrder order, String message) {
+
+        Notification notification = new Notification();
+
+        notification.setUser(recipient);
+        notification.setOrder(order);
+        notification.setMessage(message);
+
+        notificationRepository.save(notification);
     }
 
     // AJOUTER / RETIRER UNE COMMANDE DES FAVORIS (propriétaire uniquement)
@@ -475,7 +539,7 @@ public class OrderService {
     }
 
     // COMMENCER LA LIVRAISON D'UNE COMMANDE
-    public OrderDTO startDelivery(Long id) {
+    public OrderDTO startDelivery(Long id, String email) {
 
         CustomerOrder order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -495,6 +559,13 @@ public class OrderService {
                     HttpStatus.BAD_REQUEST,
                     "La commande doit être prête avant la livraison"
             );
+        }
+
+        User current = findUser(email);
+
+        // La course est affectée au livreur qui la démarre
+        if (isDriver(current)) {
+            order.setDeliveryPerson(current);
         }
 
         order.setStatus(OrderStatus.OUT_FOR_DELIVERY);
@@ -519,7 +590,7 @@ public class OrderService {
     }
 
     // TERMINER LA LIVRAISON D'UNE COMMANDE
-    public OrderDTO completeDelivery(Long id) {
+    public OrderDTO completeDelivery(Long id, String email) {
 
         CustomerOrder order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -538,6 +609,13 @@ public class OrderService {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "La commande doit être en livraison"
+            );
+        }
+
+        if (isAssignedToAnotherDriver(order, findUser(email))) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Cette livraison est affectée à un autre livreur"
             );
         }
 
@@ -580,7 +658,25 @@ public class OrderService {
 
         OrderStatus oldStatus = order.getStatus();
 
+        boolean pickup = "PICKUP".equalsIgnoreCase(order.getOrderType());
+
+        boolean correction = oldStatus.correctionStatuses(pickup).contains(status);
+
+        if (oldStatus != status && !correction
+                && !oldStatus.nextStatuses(pickup).contains(status)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Changement de statut interdit : " + oldStatus + " vers " + status
+            );
+        }
+
         order.setStatus(status);
+
+        // Retour avant la livraison : la course n'est plus affectée
+        if (correction && status != OrderStatus.OUT_FOR_DELIVERY
+                && status != OrderStatus.DELIVERED) {
+            order.setDeliveryPerson(null);
+        }
 
         CustomerOrder savedOrder = orderRepository.save(order);
 
@@ -594,27 +690,57 @@ public class OrderService {
                             + " a changé : " + status.name() + "."
             );
 
-            // Notification pour le client uniquement pour ces deux statuts
-            if (status == OrderStatus.OUT_FOR_DELIVERY) {
-
-                createOrderNotification(
+            if (status == OrderStatus.READY && !pickup) {
+                createDriverNotifications(
                         savedOrder,
-                        "Votre commande #" + savedOrder.getId()
-                                + " est en cours de livraison."
+                        "La commande #" + savedOrder.getId()
+                                + " est prête à être livrée."
                 );
             }
 
-            if (status == OrderStatus.DELIVERED) {
-
-                createOrderNotification(
+            if (status == OrderStatus.CANCELLED
+                    && savedOrder.getDeliveryPerson() != null) {
+                createNotification(
+                        savedOrder.getDeliveryPerson(),
                         savedOrder,
-                        "Votre commande #" + savedOrder.getId()
-                                + " a été livrée."
+                        "La commande #" + savedOrder.getId() + " a été annulée."
                 );
             }
+
+            notifyClient(savedOrder, oldStatus, status, pickup, correction);
         }
 
         return convertToDTO(savedOrder);
+    }
+
+    // Message au client selon le type de commande
+    private void notifyClient(CustomerOrder order, OrderStatus oldStatus,
+                              OrderStatus status, boolean pickup,
+                              boolean correction) {
+
+        String prefix = "Votre commande #" + order.getId();
+        String message = null;
+
+        if (correction) {
+            // Prévenir seulement si le client avait été informé de l'ancien statut
+            boolean wasNotified = oldStatus == OrderStatus.DELIVERED
+                    || oldStatus == OrderStatus.OUT_FOR_DELIVERY
+                    || (pickup && oldStatus == OrderStatus.READY);
+
+            if (wasNotified) {
+                message = prefix + " : le statut précédent a été corrigé par la pizzeria.";
+            }
+        } else if (status == OrderStatus.READY && pickup) {
+            message = prefix + " est prête : vous pouvez venir la récupérer.";
+        } else if (status == OrderStatus.OUT_FOR_DELIVERY) {
+            message = prefix + " est en cours de livraison.";
+        } else if (status == OrderStatus.DELIVERED) {
+            message = prefix + (pickup ? " a été récupérée." : " a été livrée.");
+        }
+
+        if (message != null) {
+            createOrderNotification(order, message);
+        }
     }
 
     // SUPPRIMER UNE COMMANDE
@@ -633,25 +759,7 @@ public class OrderService {
     // CONVERTIR UNE COMMANDE EN DTO
     private OrderDTO convertToDTO(CustomerOrder order) {
 
-        User user = order.getUser();
-
-        UserDTO userDTO = null;
-
-        if (user != null) {
-
-            String roleName = user.getRole() != null
-                    ? user.getRole().getName().name()
-                    : null;
-
-            userDTO = new UserDTO(
-                    user.getId(),
-                    user.getFirstName(),
-                    user.getLastName(),
-                    user.getEmail(),
-                    user.getPhone(),
-                    roleName
-            );
-        }
+        UserDTO userDTO = UserMapper.toDTO(order.getUser());
 
         OrderDTO dto = new OrderDTO(
                 order.getId(),

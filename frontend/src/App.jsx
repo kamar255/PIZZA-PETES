@@ -4,14 +4,10 @@ import "./styles/client.css";
 import "./styles/admin.css";
 
 import AppRoutes from "./routes/AppRoutes";
-import { AuthProvider } from "./context/AuthContext"
 
 function App() {
-  return (
-    <AuthProvider>
-      <AppRoutes />
-    </AuthProvider>
-  );
+  // AuthProvider est déjà déclaré dans main.jsx
+  return <AppRoutes />;
 }
 
 export default App;

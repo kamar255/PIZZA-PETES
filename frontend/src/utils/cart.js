@@ -16,7 +16,7 @@ export const orderItemToCartItem = (item, index = 0) => {
     name: item.pizzaName,
     imageUrl: item.imageUrl,
     price: Number(item.unitPrice || 0),
-    quantity: Number(item.quantity) > 0 ? Number(item.quantity) : 1,
+    quantity: Math.min(Number(item.quantity) > 0 ? Number(item.quantity) : 1, 20),
     sizeId: item.sizeId,
     sizeName: item.sizeName,
     doughId: item.doughId,

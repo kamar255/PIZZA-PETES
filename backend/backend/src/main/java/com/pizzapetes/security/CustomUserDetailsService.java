@@ -22,7 +22,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email)
             throws UsernameNotFoundException {
 
-        User user = userRepository.findByEmail(email)
+        User user = userRepository.findByLogin(email)
                 .orElseThrow(() ->
                         new UsernameNotFoundException(
                                 "Utilisateur introuvable : " + email
@@ -32,11 +32,12 @@ public class CustomUserDetailsService implements UserDetailsService {
                 ? "ROLE_" + user.getRole().getName().name()
                 : "ROLE_CLIENT";
 
-        return org.springframework.security.core.userdetails.User
-                .withUsername(user.getEmail())
-                .password(user.getPassword())
-                .authorities(roleName)
-                .disabled(!user.isEnabled())
-                .build();
+        return new AppUserDetails(
+                user.getEmail(),
+                user.getPassword(),
+                user.isEnabled(),
+                roleName,
+                user.getTokenVersion()
+        );
     }
 }

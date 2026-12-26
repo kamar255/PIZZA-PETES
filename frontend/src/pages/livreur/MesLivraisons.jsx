@@ -14,6 +14,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
 import orderService from "../../services/orderService";
+import ClientNotificationBell from "../../components/notification/ClientNotificationBell";
 import "./MesLivraisons.css";
 
 function MesLivraisons() {
@@ -191,7 +192,9 @@ useEffect(() => {
           </p>
         </div>
 
-        <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center" }}>
+          <ClientNotificationBell />
+
           <button
             className="deliveries-refresh"
             onClick={() => fetchDeliveries(true)}

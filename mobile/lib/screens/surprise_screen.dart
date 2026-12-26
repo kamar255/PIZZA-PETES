@@ -117,7 +117,7 @@ class _SurpriseScreenState extends State<SurpriseScreen> {
   }
 
   void _addToCart() {
-    widget.cart.addItem(
+    final added = widget.cart.addItem(
       pizza: _pizza!,
       size: _size!,
       dough: _dough!,
@@ -126,9 +126,13 @@ class _SurpriseScreenState extends State<SurpriseScreen> {
 
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Pizza surprise ajoutée au panier.'),
-        duration: Duration(seconds: 2),
+      SnackBar(
+        content: Text(
+          added
+              ? 'Pizza surprise ajoutée au panier.'
+              : 'Maximum ${Cart.maxQuantity} pizzas identiques.',
+        ),
+        duration: const Duration(seconds: 2),
       ),
     );
   }

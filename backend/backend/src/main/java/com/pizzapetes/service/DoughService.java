@@ -1,6 +1,8 @@
-
 package com.pizzapetes.service;
 
+import com.pizzapetes.exception.BusinessException;
+import java.math.BigDecimal;
+import com.pizzapetes.exception.ResourceNotFoundException;
 import com.pizzapetes.entity.Dough;
 import com.pizzapetes.repository.DoughRepository;
 
@@ -28,14 +30,16 @@ public class DoughService {
     public Dough getDoughById(Long id) {
         return doughRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Pâte introuvable : " + id));
+                        new ResourceNotFoundException("Pâte introuvable : " + id));
     }
 
     public Dough createDough(Dough dough) {
+        validatePrice(dough.getExtraPrice());
         return doughRepository.save(dough);
     }
 
     public Dough updateDough(Long id, Dough doughDetails) {
+        validatePrice(doughDetails.getExtraPrice());
         Dough dough = getDoughById(id);
 
         dough.setName(doughDetails.getName());
@@ -49,5 +53,12 @@ public class DoughService {
     public void deleteDough(Long id) {
         Dough dough = getDoughById(id);
         doughRepository.delete(dough);
+    }
+
+    // Le serveur ne fait pas confiance au contrôle du formulaire
+    private void validatePrice(BigDecimal price) {
+        if (price == null || price.signum() < 0) {
+            throw new BusinessException("Le supplément de la pâte doit être positif ou nul.");
+        }
     }
 }

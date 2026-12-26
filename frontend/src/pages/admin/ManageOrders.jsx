@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import {
   Eye,
@@ -22,36 +21,48 @@ import orderService from "../../services/orderService";
 
 
 import "./ManageOrders.css";
-// Statuts proposés selon le type de commande
-const DELIVERY_STATUSES = [
-  "PENDING",
-  "PREPARING",
-  "READY",
-  "OUT_FOR_DELIVERY",
-  "DELIVERED",
-  "CANCELLED",
-];
-
-const PICKUP_STATUSES = [
-  "PENDING",
-  "PREPARING",
-  "READY",
-  "DELIVERED",
-  "CANCELLED",
-];
-
 const isPickupOrder = (orderType) =>
   String(orderType || "").toUpperCase().includes("PICKUP");
 
-// Liste des statuts d'une commande (garde le statut actuel s'il est ancien)
-const getStatusesForOrder = (order) => {
-  const list = isPickupOrder(order?.orderType)
-    ? PICKUP_STATUSES
-    : DELIVERY_STATUSES;
+// Retour possible d'une étape pour corriger une erreur (mêmes règles que le serveur)
+const getCorrectionStatus = (order) => {
+  const previous = {
+    CONFIRMED: "PENDING",
+    PREPARING: "CONFIRMED",
+    READY: "PREPARING",
+    OUT_FOR_DELIVERY: "READY",
+    DELIVERED: isPickupOrder(order?.orderType) ? "READY" : "OUT_FOR_DELIVERY",
+    CANCELLED: "PENDING",
+  };
 
-  return order?.status && !list.includes(order.status)
-    ? [order.status, ...list]
-    : list;
+  return previous[order?.status];
+};
+
+// Statut actuel + étapes suivantes + correction (mêmes règles que le serveur)
+const getStatusesForOrder = (order) => {
+  const beforeHandOver = isPickupOrder(order?.orderType)
+    ? "DELIVERED"
+    : "OUT_FOR_DELIVERY";
+
+  const nextStatuses = {
+    PENDING: ["CONFIRMED", "CANCELLED"],
+    CONFIRMED: ["PREPARING", "CANCELLED"],
+    PREPARING: ["READY", "CANCELLED"],
+    READY: [beforeHandOver, "CANCELLED"],
+    OUT_FOR_DELIVERY: ["DELIVERED", "CANCELLED"],
+    DELIVERED: [],
+    CANCELLED: [],
+  };
+
+  const current = order?.status || "PENDING";
+
+  const correction = getCorrectionStatus(order);
+
+  return [
+    current,
+    ...(nextStatuses[current] || []),
+    ...(correction ? [correction] : []),
+  ];
 };
 
 // Libellé du statut selon le type de commande
@@ -482,7 +493,9 @@ function ManageOrders() {
                                     key={itemStatus}
                                     value={itemStatus}
                                   >
-                                    {getStatusLabel(itemStatus, order.orderType)}
+                                    {itemStatus === getCorrectionStatus(order)
+                                      ? `↩ Corriger : ${getStatusLabel(itemStatus, order.orderType)}`
+                                      : getStatusLabel(itemStatus, order.orderType)}
                                   </option>
                                 ))}
                               </select>

@@ -1,4 +1,3 @@
-
 package com.pizzapetes.repository;
 
 import com.pizzapetes.entity.User;
@@ -19,4 +18,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByResetToken(String resetToken);
     // Récupérer tous les administrateurs
     List<User> findByRole_Name(RoleName roleName);
+
+    Optional<User> findFirstByEmailIgnoreCaseOrderByIdAsc(String email);
+
+    boolean existsByEmailIgnoreCase(String email);
+
+    // Recherche exacte, puis sans tenir compte de la casse (anciens comptes)
+    default Optional<User> findByLogin(String email) {
+        String value = email == null ? "" : email.trim();
+        return findByEmail(value)
+                .or(() -> findFirstByEmailIgnoreCaseOrderByIdAsc(value));
+    }
 }

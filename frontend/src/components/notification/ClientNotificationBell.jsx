@@ -1,10 +1,15 @@
-import { useEffect, useState, useCallback} from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { Bell, CheckCheck, X, Clock } from "lucide-react";
 
+import { useAuth } from "../../hooks/useAuth";
 import notificationService from "../../services/notificationService";
 import "./NotificationBell.css";
 
 function NotificationBell() {
+  const { user } = useAuth();
+  const userKey = user?.id ?? user?.email ?? null;
+  // « Chargement... » seulement la première fois, pas à chaque actualisation
+  const hasLoaded = useRef(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
@@ -14,7 +19,7 @@ function NotificationBell() {
   // Charger les notifications
 const fetchNotifications = useCallback(async () => {
   try {
-    setLoading(true);
+    if (!hasLoaded.current) setLoading(true);
     setError("");
 
     const [allData, unreadData] = await Promise.all([
@@ -28,11 +33,16 @@ const fetchNotifications = useCallback(async () => {
     console.error("Erreur notifications :", err);
     setError("Impossible de charger les notifications.");
   } finally {
+    hasLoaded.current = true;
     setLoading(false);
   }
 }, []);
 
  useEffect(() => {
+    // Visiteur non connecté : aucun appel à l'API
+    if (!userKey) return undefined;
+
+    hasLoaded.current = false;
     const first = setTimeout(fetchNotifications, 0);
     const timer = setInterval(fetchNotifications, 30000);
 
@@ -40,7 +50,7 @@ const fetchNotifications = useCallback(async () => {
       clearTimeout(first);
       clearInterval(timer);
     };
-  }, [fetchNotifications]);
+  }, [fetchNotifications, userKey]);
 
   // Marquer une notification comme lue
   const handleMarkAsRead = async (id) => {
@@ -61,6 +71,8 @@ const fetchNotifications = useCallback(async () => {
       setError("Impossible de marquer la notification comme lue.");
     }
   };
+
+  if (!user) return null;
 
   return (
     <div className="notification-container">

@@ -163,9 +163,11 @@ class _CartScreenState extends State<CartScreen> {
                   ),
                 ),
                 IconButton(
-                  onPressed: () {
-                    widget.cart.increaseQuantity(index);
-                  },
+                  onPressed: item.quantity >= Cart.maxQuantity
+                      ? null
+                      : () {
+                          widget.cart.increaseQuantity(index);
+                        },
                   icon: const Icon(Icons.add_circle_outline),
                   color: AppColors.primary,
                 ),

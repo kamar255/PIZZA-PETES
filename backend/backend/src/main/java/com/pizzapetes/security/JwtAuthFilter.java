@@ -52,8 +52,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 UserDetails userDetails =
                         userDetailsService.loadUserByUsername(email);
 
-                // Un compte désactivé ne garde pas son accès
-                if (userDetails.isEnabled()) {
+                // Compte désactivé ou mot de passe réinitialisé : accès refusé
+                boolean currentVersion =
+                        !(userDetails instanceof AppUserDetails appUser)
+                                || appUser.getTokenVersion()
+                                == jwtService.extractTokenVersion(token);
+
+                if (userDetails.isEnabled() && currentVersion) {
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(
                                     userDetails,

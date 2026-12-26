@@ -11,13 +11,11 @@ function ForgotPassword() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [resetToken, setResetToken] = useState("");
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
     setMessage("");
-    setResetToken("");
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
       setError("Le format de l'adresse e-mail est invalide.");
@@ -30,7 +28,6 @@ function ForgotPassword() {
       const data = await authService.forgotPassword(email.trim());
 
       setMessage(data?.message || "Demande envoyée.");
-      setResetToken(data?.resetToken || "");
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -79,14 +76,6 @@ function ForgotPassword() {
             {message && (
               <p className="auth-success" role="status">
                 {message}
-              </p>
-            )}
-
-            {resetToken && (
-              <p className="auth-success">
-                <Link to={`/reset-password?token=${resetToken}`}>
-                  Cliquez ici pour choisir un nouveau mot de passe
-                </Link>
               </p>
             )}
 

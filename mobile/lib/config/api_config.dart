@@ -1,7 +1,8 @@
 class ApiConfig {
   static const String host = String.fromEnvironment(
     'API_HOST',
-    defaultValue: '192.168.1.14',
+    defaultValue: ''
+        '10.36.142.21',
   );
 
   // API Spring Boot
