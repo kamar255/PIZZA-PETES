@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/api_config.dart';
 import '../models/models.dart';
+import 'auth_service.dart';
 
 class ApiService {
   // Récupérer les données depuis le backend
@@ -40,82 +40,44 @@ class ApiService {
     throw Exception('Format de réponse invalide.');
   }
 
-  // Connexion du client
-  Future<Map<String, dynamic>> login({
-    required String email,
-    required String password,
-  }) async {
-    final url = Uri.parse('${ApiConfig.baseUrl}${ApiConfig.login}');
+  // Le token est géré par AuthService (connexion et déconnexion aussi)
+  Future<String?> getToken() => AuthService().getToken();
 
-    final response = await http.post(
-      url,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'email': email,
-        'password': password,
-      }),
+  // En-têtes des requêtes protégées
+  Future<Map<String, String>> _authHeaders() async {
+    final token = await getToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Veuillez vous connecter.');
+    }
+
+    return {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $token',
+    };
+  }
+
+  // Requête GET protégée, commune à toutes les données du client
+  Future<dynamic> _getProtected(String endpoint, String errorMessage) async {
+    final response = await http.get(
+      Uri.parse('${ApiConfig.baseUrl}$endpoint'),
+      headers: await _authHeaders(),
     );
 
     if (response.statusCode != 200) {
       throw Exception(
-        'Erreur de connexion (${response.statusCode}) : ${response.body}',
+        '$errorMessage (${response.statusCode}) : ${response.body}',
       );
     }
 
-    final decoded = jsonDecode(response.body);
-
-    if (decoded is Map<String, dynamic>) {
-      if (decoded['token'] == null || decoded['user'] == null) {
-        throw Exception(
-          'Le serveur n\'a pas retourné le token ou les informations utilisateur.',
-        );
-      }
-
-      // Sauvegarder le token et les informations utilisateur
-      final prefs = await SharedPreferences.getInstance();
-
-      await prefs.setString('auth_token', decoded['token']);
-      await prefs.setString('auth_user', jsonEncode(decoded['user']));
-
-      return decoded;
-    }
-
-    throw Exception('Format de réponse de connexion invalide.');
+    return jsonDecode(response.body);
   }
 
-  // Récupérer le token sauvegardé
-  Future<String?> getToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    // Même clé que AuthService (utilisée à la connexion)
-    return prefs.getString('auth_token');
-  }
-
-  // Récupérer l'utilisateur connecté
-  Future<Map<String, dynamic>?> getCurrentUser() async {
-    final prefs = await SharedPreferences.getInstance();
-    final user = prefs.getString('auth_user');
-
-    if (user == null) {
-      return null;
-    }
-
-    return jsonDecode(user);
-  }
-
-  // Vérifier si l'utilisateur est connecté
-  Future<bool> isAuthenticated() async {
-    final token = await getToken();
-    return token != null && token.isNotEmpty;
-  }
-
-  // Déconnexion
-  Future<void> logout() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.remove('auth_token');
-    await prefs.remove('auth_user');
+  // Transformer une liste JSON en liste de commandes
+  List<Order> _toOrders(List<dynamic> data) {
+    return data
+        .map((item) => Order.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
   }
 
   // Récupérer les pizzas disponibles
@@ -156,32 +118,10 @@ class ApiService {
 
   // Récupérer la pizza favorite du client connecté
   Future<Map<String, dynamic>> getFavoritePizza() async {
-    final token = await getToken();
-
-    if (token == null || token.isEmpty) {
-      throw Exception('Veuillez vous connecter.');
-    }
-
-    final url = Uri.parse(
-      '${ApiConfig.baseUrl}${ApiConfig.favoritePizza}',
+    final decoded = await _getProtected(
+      ApiConfig.favoritePizza,
+      'Erreur lors de la récupération du favori',
     );
-
-    final response = await http.get(
-      url,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-    );
-
-    if (response.statusCode != 200) {
-      throw Exception(
-        'Erreur lors de la récupération du favori '
-            '(${response.statusCode}) : ${response.body}',
-      );
-    }
-
-    final decoded = jsonDecode(response.body);
 
     if (decoded is Map<String, dynamic>) {
       return decoded;
@@ -192,75 +132,27 @@ class ApiService {
 
   // Récupérer les commandes favorites du client connecté
   Future<List<Order>> getFavoriteOrders() async {
-    final token = await getToken();
-
-    if (token == null || token.isEmpty) {
-      throw Exception('Veuillez vous connecter.');
-    }
-
-    final url = Uri.parse(
-      '${ApiConfig.baseUrl}${ApiConfig.favoriteOrders}',
+    final decoded = await _getProtected(
+      ApiConfig.favoriteOrders,
+      'Erreur lors de la récupération des favoris',
     );
-
-    final response = await http.get(
-      url,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-    );
-
-    if (response.statusCode != 200) {
-      throw Exception(
-        'Erreur lors de la récupération des favoris '
-            '(${response.statusCode}) : ${response.body}',
-      );
-    }
-
-    final decoded = jsonDecode(response.body);
 
     if (decoded is List) {
-      return decoded
-          .map((item) => Order.fromJson(
-        Map<String, dynamic>.from(item),
-      ))
-          .toList();
+      return _toOrders(decoded);
     }
 
     throw Exception('Format de réponse des favoris invalide.');
   }
 
   // ===== Notifications =====
-
-  Future<Map<String, String>> _authHeaders() async {
-    final token = await getToken();
-
-    if (token == null || token.isEmpty) {
-      throw Exception('Veuillez vous connecter.');
-    }
-
-    return {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer $token',
-    };
-  }
-
+  
   Future<List<Map<String, dynamic>>> _getNotificationList(
-      String endpoint,
-      ) async {
-    final response = await http.get(
-      Uri.parse('${ApiConfig.baseUrl}$endpoint'),
-      headers: await _authHeaders(),
+    String endpoint,
+  ) async {
+    final decoded = await _getProtected(
+      endpoint,
+      'Erreur lors de la récupération des notifications',
     );
-
-    if (response.statusCode != 200) {
-      throw Exception(
-        'Erreur lors de la récupération des notifications '
-            '(${response.statusCode}) : ${response.body}',
-      );
-    }
-
-    final decoded = jsonDecode(response.body);
 
     if (decoded is List) {
       return decoded
@@ -300,50 +192,20 @@ class ApiService {
 
   // Récupérer les commandes du client connecté
   Future<List<Order>> getMyOrders() async {
-    final token = await getToken();
-
-    if (token == null || token.isEmpty) {
-      throw Exception('Veuillez vous connecter.');
-    }
-
-    final url = Uri.parse(
-      '${ApiConfig.baseUrl}${ApiConfig.myOrders}',
+    final decoded = await _getProtected(
+      ApiConfig.myOrders,
+      'Erreur lors de la récupération des commandes',
     );
-
-    final response = await http.get(
-      url,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-    );
-
-    if (response.statusCode != 200) {
-      throw Exception(
-        'Erreur lors de la récupération des commandes '
-            '(${response.statusCode}) : ${response.body}',
-      );
-    }
-
-    final decoded = jsonDecode(response.body);
 
     if (decoded is List) {
-      return decoded
-          .map((item) => Order.fromJson(
-        Map<String, dynamic>.from(item),
-      ))
-          .toList();
+      return _toOrders(decoded);
     }
 
     if (decoded is Map<String, dynamic>) {
       final data = decoded['content'] ?? decoded['data'];
 
       if (data is List) {
-        return data
-            .map((item) => Order.fromJson(
-          Map<String, dynamic>.from(item),
-        ))
-            .toList();
+        return _toOrders(data);
       }
     }
 

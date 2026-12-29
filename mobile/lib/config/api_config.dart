@@ -2,11 +2,11 @@ class ApiConfig {
   static const String host = String.fromEnvironment(
     'API_HOST',
     defaultValue: ''
-        '10.0.2.2',
+        '192.168.1.3',
   );
 
   // API Spring Boot
-  static const String baseUrl = 'http://$host:8080/api';
+  static const String baseUrl = 'http://$host:8081/api';
 
   // Images des pizzas (servies par le frontend Vite)
   static const String imageBaseUrl = 'http://$host:5173';

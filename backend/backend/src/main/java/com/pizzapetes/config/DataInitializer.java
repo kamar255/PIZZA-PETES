@@ -40,6 +40,7 @@ public class DataInitializer {
             @Value("${livreur.password}") String livreurPassword,
             @Value("${admin.password}") String adminPassword) {
 
+
         return args -> {
 
             for (RoleName name : RoleName.values()) {
@@ -48,39 +49,35 @@ public class DataInitializer {
                 }
             }
 
-            if (!userRepository.existsByEmail("kamar@gmail.com")) {
 
-                User admin = new User();
-                admin.setFirstName("Kamar");
-                admin.setLastName("Admin");
-                admin.setEmail("kamar@gmail.com");
-                admin.setPhone("20000001");
-                admin.setPassword(passwordEncoder.encode(adminPassword));
+            User admin = userRepository.findByEmail("kamar@gmail.com")
+                    .orElseGet(User::new);
 
-                admin.setRole(
-                        roleRepository.findByName(RoleName.ADMIN)
-                                .orElseThrow()
-                );
+            admin.setFirstName("Kamar");
+            admin.setLastName("Admin");
+            admin.setEmail("kamar@gmail.com");
+            admin.setPhone("20000001");
+            admin.setPassword(passwordEncoder.encode(adminPassword));
+            admin.setRole(
+                    roleRepository.findByName(RoleName.ADMIN)
+                            .orElseThrow()
+            );
+            userRepository.save(admin);
 
-                userRepository.save(admin);
-            }
+            User livreur = userRepository.findByEmail("livreur@pizzapetes.com")
+                    .orElseGet(User::new);
 
-            if (!userRepository.existsByEmail("livreur@pizzapetes.com")) {
+            livreur.setFirstName("Livreur");
+            livreur.setLastName("Pizza Pete's");
+            livreur.setEmail("livreur@pizzapetes.com");
+            livreur.setPhone("20000000");
+            livreur.setPassword(passwordEncoder.encode(livreurPassword));
+            livreur.setRole(
+                    roleRepository.findByName(RoleName.LIVREUR)
+                            .orElseThrow()
+            );
+            userRepository.save(livreur);
 
-                User livreur = new User();
-                livreur.setFirstName("Livreur");
-                livreur.setLastName("Pizza Pete's");
-                livreur.setEmail("livreur@pizzapetes.com");
-                livreur.setPhone("20000000");
-                livreur.setPassword(passwordEncoder.encode(livreurPassword));
-
-                livreur.setRole(
-                        roleRepository.findByName(RoleName.LIVREUR)
-                                .orElseThrow()
-                );
-
-                userRepository.save(livreur);
-            }
 
             seedPizzas(pizzaRepository);
             seedSizes(sizeRepository);
